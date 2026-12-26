@@ -1,0 +1,59 @@
+# Tasks
+
+- [x] Task 1: 仓库骨架与构建链
+  - [x] SubTask 1.1: 初始化 Go module（`github.com/corecraft-io/neuvoices`）、目录骨架、`.gitignore`（models/、data/、runtime/build/、web/node_modules、bin/、gen 中生成临时物）、`Makefile`（`lib`/`server`/`cli`/`proto`/`web`/`dev` 目标）
+  - [x] SubTask 1.2: 引入 `github.com/neuphonic/neutts` `runtime/` 源码（submodule 固定 commit），编写 `scripts/build_lib.sh` 用 CMake（`-DNEUTTS_SHARED=ON`）构建 `libneutts.dylib/so`，验证产物位置与头文件 `runtime/include/neutts.h`
+  - [x] SubTask 1.3: 复制 22 个内置音色到 `assets/voices/`（`*.mtv` + `voices.json` + `VOICES.md` 许可说明）；准备 `../neutts-mini-1` 作为默认模型目录
+  - [x] SubTask 1.4: 编写 `etc/neuvoices.yaml` 与 `.env.example`，`internal/config` 配置加载（含 `${ENV}` 展开）
+- [x] Task 2: protobuf 协议定义与代码生成
+  - [x] SubTask 2.1: 编写 `proto/neuvoices/v1/{common,auth,voice,synthesis}.proto`（与 spec 2.2 一致：User/Voice/Word、AuthService、VoiceService、WS Client/Server 帧）
+  - [x] SubTask 2.2: 编写 `scripts/gen_proto.sh`：`protoc`(protoc-gen-go) 生成 `gen/go/neuvoices/v1`；`ts-proto` 生成 `web/src/gen/neuvoices/v1`；提交生成物并验证 `go build ./...` 与 `tsc --noEmit` 可用
+- [x] Task 3: cgo 推理封装 `internal/tts`
+  - [x] SubTask 3.1: cgo 绑定 libneutts：`Open/Close`、`Options`（threads/neural_engine/data_dir/telemetry=0）、错误码与 `neutts_last_error` 映射、全局互斥
+  - [x] SubTask 3.2: 音色管理：加载内置 `.mtv` + `voices.json`；`ListVoices`；`OpenVoice(name, transcript, lang)`（`neutts_voice_open_ex`）与警告位掩码解析
+  - [x] SubTask 3.3: `Synthesize`（整段 + 词时间戳）与 `SynthesizeStream`（`neutts_synthesize_stream_words` + `//export` 回调，chunk/words 推送、`cut_short`、ctx 取消返回非 0 中止）
+  - [x] SubTask 3.4: `CloneVoice`：WAV 解析（PCM16/Float32/双声道混单声道）→ `neutts_voice_create_ex`（encoder 文件）→ 保存 `.mtv`，返回 warnings
+  - [x] SubTask 3.5: `internal/tts` 单元/烟雾测试：打开模型、合成短句含词、流式多块、取消、克隆（用 `../output/clone_ref.wav` 验证）
+- [x] Task 4: Go CLI `cmd/neuvoices`
+  - [x] SubTask 4.1: 全局 flags 与 `synth` 子命令：`--text`/`--input`(.txt/.jsonl/`-`)、`--voice`、`--language`、`--out-dir`、`--output`、批量命名 `NNNN_lang_voice.wav`、单条失败隔离与退出码（0/1/2）
+  - [x] SubTask 4.2: `synth --stream`：流式回调边生成边写 WAV（soundfile 等价实现，标准库写 WAV header + 增量写 16-bit PCM），打印每块耗时/首块延迟/块数
+  - [x] SubTask 4.3: `voices` 子命令（内置 + `data/voices` 克隆音色列表）与 `clone` 子命令（wav→.mtv+sidecar、`.mtv` 复用、`--say` 试听）
+  - [x] SubTask 4.4: CLI 烟雾测试脚本：单条、批量 txt、批量 jsonl、流式、克隆与复用，校验 wav 为 24kHz 非空且退出码正确
+- [x] Task 5: 后端基础 + OAuth 登录 + SQLite
+  - [x] SubTask 5.1: go-zero rest 服务骨架（`cmd/neuvoicesd`：配置、日志、健康检查 `/api/v1/health`、优雅退出、`rest.WithRoutes` 路由注册）
+  - [x] SubTask 5.2: SQLite 存储层（`modernc.org/sqlite` + `database/sql`）：启动自动建表 `users`/`oauth_identities`（WAL）、upsert 用户与身份、按 id/email 查询
+  - [x] SubTask 5.3: OAuth2 实现：`internal/auth`（Provider 接口；Google：state+PKCE+S256+userinfo；GitHub：state+`/user`+`/user/emails`）；state Cookie `nv_oauth_state`；回调流程与 HTTP 302
+  - [x] SubTask 5.4: JWT 会话 Cookie `nv_session`（HttpOnly/SameSite=Lax/TTL 7d/Secure 可配）签发与鉴权中间件；`GET /auth/me`、`POST /auth/logout`；未配置 provider 返回 503；`Auth.DevLogin` 本地一键登录（默认关闭，仅 127.0.0.1 生效）
+  - [x] SubTask 5.5: 测试：state 校验、PKCE、JWT 中间件、SQLite upsert 幂等（同 provider 重复登录不重复建用户）；用 dev-login 走通受保护接口
+- [x] Task 6: 后端音色管理与 WebSocket 流式合成
+  - [x] SubTask 6.1: `internal/voice`：内置音色加载 + 用户克隆音色文件存储（`data/voices/<userId>/<name>.mtv` + `.json` sidecar）；`GET /api/v1/voices`（内置 + 当前用户）；`POST /api/v1/voices/clone`（base64 wav、名称/长度/重名校验、warnings 透传）
+  - [x] SubTask 6.2: 引擎单例 + FIFO 队列（上限 4，`BUSY`）+ 文本字符上限（`TEXT_TOO_LONG`）
+  - [x] SubTask 6.3: WS `/api/v1/ws/synthesize`：升级前 Cookie 鉴权、protobuf 帧收发、`StartSynthesis`→`SessionStarted`→`WordTimings`+`AudioChunk`→`Done`、`Cancel`/断连取消、错误帧、背压
+  - [x] SubTask 6.4: 集成测试（Go WS 测试客户端）：流式帧完整、音频合并可写有效 WAV、取消提前终止、未认证 401、队列满 `BUSY`、超长 `TEXT_TOO_LONG`
+- [x] Task 7: Vue 前端骨架与登录流
+  - [x] SubTask 7.1: `web/` 初始化：Vue3+TS+Vite+Router+Pinia+Naive UI；Vite dev proxy `/api`（含 ws）→ `127.0.0.1:8888`；暗色主题基调；全局布局与顶栏（登录后导航/用户菜单/退出）
+  - [x] SubTask 7.2: `api/client.ts`（fetch + credentials、protojson 编解码、错误解析）；`stores/auth.ts`、`stores/voices.ts`；路由守卫与 `/login`、`/auth/callback` 页面（Google/GitHub 按钮、禁用态提示、redirect 处理、dev-login 条件入口）
+- [x] Task 8: 生成工作台（`/studio`）
+  - [x] SubTask 8.1: 输入与配置区：文本输入+计数（600 上限禁用）、示例文本、语言选择、音色卡片（按语言排序/其他语言分组/记忆 localStorage/读取 query `voice&lang` 预选）、seed 高级项、`Cmd/Ctrl+Enter`
+  - [x] SubTask 8.2: `useStreamSynth` composable：WS 连接、protobuf 帧收发、状态机（idle/connecting/queued/waiting_first_audio/streaming/done/cancelled/error）、取消与异常映射（401→登录、busy、截断警告）
+  - [x] SubTask 8.3: WebAudio 流式播放：AudioWorklet 环形缓冲播放 float32 PCM（24kHz），首块即播、进度双轨（已播放/已生成）、总时长与 TTFC 展示；重播（内存 PCM）与前端 WAV 编码下载
+  - [x] SubTask 8.4: 词带：按播放时钟高亮当前词并自动滚动；词元与原文不一致说明 tooltip
+  - [x] SubTask 8.5: 本次会话记录（内存≤20 条，重播/下载）；面板空态/错误态/取消态视觉与文案；手工走查全部状态
+- [x] Task 9: 音色克隆页（`/voices`）
+  - [x] SubTask 9.1: 表单与校验：名称、语言、wav 上传（大小/采样率/声道/时长分级校验 3s/5-8s/20s 提示与拒绝）、文字稿必填；可选麦克风录音转 wav（增强项，可后置）
+  - [x] SubTask 9.2: 提交 `clone` 接口：成功插入"我的音色"卡片、warnings 中文建议展示、错误内联提示；内置音色只读区块
+  - [x] SubTask 9.3: 卡片操作："去工作台使用"（跳转并预选）、"试听"（复用 `useStreamSynth` 的展开输入框流式播放）
+- [x] Task 10: 端到端联调、文档与验收
+  - [x] SubTask 10.1: `make dev` 一键启动（lib + server + web）；README：环境依赖（CMake/C++20/Go/Node）、libneutts 构建、模型与音色资产、OAuth 应用配置（Google/GitHub 回调地址）、dev-login 说明、CLI 用法
+  - [x] SubTask 10.2: 端到端手工验收：登录 → 工作台流式生成/词高亮/取消/重播/下载 → 克隆音色 → 用克隆音色生成 → CLI 对照生成；记录结果
+  - [x] SubTask 10.3: 全量检查：`go vet ./...`、`go test ./...`、`npm run build`、`shasum`/wav 有效性检查，并逐条勾选 `checklist.md`
+
+# Task Dependencies
+- Task 2 依赖 Task 1（proto 目录与 scripts）
+- Task 3 依赖 Task 1（libneutts 构建与音色资产）
+- Task 4 依赖 Task 3
+- Task 5 依赖 Task 1、Task 2（proto 类型）
+- Task 6 依赖 Task 2、Task 3、Task 5
+- Task 7 依赖 Task 2（TS 生成类型）、Task 5（可并行于 Task 6 前半）
+- Task 8、Task 9 依赖 Task 6、Task 7
+- Task 10 依赖 Task 4、Task 8、Task 9

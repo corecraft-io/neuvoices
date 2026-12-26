@@ -1,0 +1,64 @@
+package config
+
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
+
+func TestLoadExpandsEnvAndDefaults(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "neuvoices.yaml")
+	content := `
+Name: demo
+Auth:
+  JwtSecret: ${TEST_NV_SECRET}
+  Providers:
+    google:
+      ClientID: ${TEST_NV_GOOGLE_ID}
+TTS:
+  ModelDir: /tmp/models
+`
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("TEST_NV_SECRET", "s3cret")
+	t.Setenv("TEST_NV_GOOGLE_ID", "gid")
+
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Auth.JwtSecret != "s3cret" {
+		t.Fatalf("jwt secret=%q", cfg.Auth.JwtSecret)
+	}
+	if cfg.Auth.Providers.Google.ClientID != "gid" || cfg.Auth.Providers.Google.ClientSecret != "" {
+		t.Fatalf("google provider=%+v", cfg.Auth.Providers.Google)
+	}
+	// google 缺 secret 应视为未就绪
+	if cfg.Auth.ProviderEnabled("google") {
+		t.Fatal("google should be disabled when secret missing")
+	}
+	if cfg.Port != 8888 || cfg.Host != "127.0.0.1" || cfg.TTS.MaxTextChars != 600 || cfg.TTS.QueueSize != 4 {
+		t.Fatalf("defaults not applied: %+v", cfg)
+	}
+	if cfg.TTS.ModelDir != "/tmp/models" || cfg.TTS.VoicesDir != "./assets/voices" {
+		t.Fatalf("tts config: %+v", cfg.TTS)
+	}
+	if cfg.Auth.SessionTTLHours != 168 || cfg.Auth.CookieName != "nv_session" {
+		t.Fatalf("auth defaults: %+v", cfg.Auth)
+	}
+	if cfg.Auth.Secure() {
+		t.Fatal("http frontend should not be secure cookie")
+	}
+}
+
+func TestLoadRequiresJwtSecret(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	if err := os.WriteFile(path, []byte("Name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil {
+		t.Fatal("expected error when JwtSecret empty")
+	}
+}

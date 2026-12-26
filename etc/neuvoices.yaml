@@ -1,0 +1,31 @@
+Name: neuvoices
+Host: 127.0.0.1
+Port: 8888
+LogLevel: info
+
+Auth:
+  # 生产环境务必通过环境变量覆盖；本地开发示例值可直接运行
+  JwtSecret: ${NEUVOICES_JWT_SECRET}
+  CookieName: nv_session
+  SessionTTLHours: 168
+  FrontendURL: http://127.0.0.1:5173
+  CallbackBaseURL: http://127.0.0.1:8888
+  # CookieSecure 留空时按 FrontendURL 是否 https 自动判断
+  DevLogin: true # 仅本机（127.0.0.1）可用的本地开发登录；生产环境请关闭
+  Providers:
+    google:
+      ClientID: ${GOOGLE_CLIENT_ID}
+      ClientSecret: ${GOOGLE_CLIENT_SECRET}
+    github:
+      ClientID: ${GITHUB_CLIENT_ID}
+      ClientSecret: ${GITHUB_CLIENT_SECRET}
+
+TTS:
+  ModelDir: ../neutts-mini-1
+  VoicesDir: ./assets/voices
+  FrontendDataDir: ./assets/neutts-data
+  DataDir: ./data
+  Threads: 0
+  NeuralEngine: background
+  MaxTextChars: 600
+  QueueSize: 4

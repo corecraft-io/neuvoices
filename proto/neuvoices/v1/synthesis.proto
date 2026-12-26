@@ -1,0 +1,65 @@
+syntax = "proto3";
+
+package neuvoices.v1;
+
+import "neuvoices/v1/common.proto";
+
+option go_package = "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1;neuvoicesv1";
+
+// 流式合成 WebSocket 契约：GET /api/v1/ws/synthesize（Cookie 鉴权）。
+// 每一帧都是本文件中消息的 protobuf 二进制编码（WebSocket binary frame）。
+//
+// 客户端 -> 服务端：WsClientMessage
+// 服务端 -> 客户端：WsServerMessage，时序为
+//   SessionStarted -> (WordTimings? + AudioChunk)+ -> Done | Error
+
+message WsClientMessage {
+  oneof payload {
+    StartSynthesis start = 1;
+    Cancel cancel = 2;
+  }
+}
+
+message StartSynthesis {
+  string text = 1;
+  string voice = 2;     // 内置音色名或当前用户的克隆音色名；空则用该语言首个内置音色
+  string language = 3;  // en/fr/de/es/pt/it/ko/zh/ja，默认 en
+  optional uint64 seed = 4;
+}
+
+message Cancel {}
+
+message WsServerMessage {
+  oneof payload {
+    SessionStarted started = 1;
+    WordTimings words = 2;
+    AudioChunk audio = 3;
+    Done done = 4;
+    Error error = 5;
+  }
+}
+
+message SessionStarted {
+  string session_id = 1;
+  uint32 sample_rate = 2; // 24000
+}
+
+// 自上一个音频块以来新增的词及绝对时间（秒）。
+message WordTimings {
+  repeated Word words = 1;
+}
+
+// 24kHz 单声道 float32 little-endian 原始采样。
+message AudioChunk {
+  bytes pcm_f32le = 1;
+}
+
+message Done {
+  double duration_seconds = 1;
+  bool cut_short = 2; // true：文本超过 30 秒上限被截断
+}
+
+message Error {
+  string code = 1;    // UNAUTHENTICATED | BUSY | INVALID_ARGUMENT | TEXT_TOO_LONG | ENGINE_ERROR
+  string message = 2;
+}

@@ -1,0 +1,23 @@
+# 模型与运行时生成物
+/models/
+/data/
+/runtime/runtime/build/
+/runtime/runtime/_deps/
+/runtime/runtime/third_party/
+/runtime/runtime/build_*/
+/native/lib/
+
+# Go
+/bin/
+*.test
+*.out
+
+# 前端
+/web/node_modules/
+/web/dist/
+/web/.vite/
+
+# 本地环境
+.env
+.DS_Store
+*.log

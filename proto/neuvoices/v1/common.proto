@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+package neuvoices.v1;
+
+option go_package = "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1;neuvoicesv1";
+
+// User 是登录用户信息（仅登录相关字段落库）。
+message User {
+  string id = 1;
+  string email = 2;
+  string name = 3;
+  string avatar_url = 4;
+}
+
+// Voice 是内置或克隆音色。
+message Voice {
+  string name = 1;
+  string language = 2;
+  string kind = 3; // builtin | cloned
+  string transcript = 4;
+  string owner_id = 5;
+  string created_at = 6; // RFC3339，内置音色为空
+}
+
+// Word 是词的读音与绝对时间（秒）。
+message Word {
+  string text = 1;
+  double start = 2;
+  double end = 3;
+}
+
+message HealthResponse {
+  bool ok = 1;
+  bool engine_ready = 2;
+  string version = 3;
+}

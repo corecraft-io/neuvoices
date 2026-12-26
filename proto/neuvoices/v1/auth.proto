@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package neuvoices.v1;
+
+import "neuvoices/v1/common.proto";
+
+option go_package = "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1;neuvoicesv1";
+
+// AuthService 对应 REST 路由（契约定义，JSON 编码为 protojson）：
+//   GET  /api/v1/auth/{provider}/login?redirect=   -> 302 到第三方授权页（或返回 LoginUrlResponse）
+//   GET  /api/v1/auth/{provider}/callback          -> 校验 state、换 token、写会话 Cookie 后 302
+//   GET  /api/v1/auth/me                           -> User
+//   POST /api/v1/auth/logout                       -> LogoutResponse
+//   POST /api/v1/auth/dev-login                    -> User（仅 Auth.DevLogin=true 且本机）
+service AuthService {
+  rpc LoginUrl(LoginUrlRequest) returns (LoginUrlResponse);
+  rpc Callback(CallbackRequest) returns (CallbackResponse);
+  rpc Me(MeRequest) returns (User);
+  rpc Logout(LogoutRequest) returns (LogoutResponse);
+  rpc DevLogin(DevLoginRequest) returns (User);
+  rpc AuthInfo(AuthInfoRequest) returns (AuthInfoResponse); // GET /api/v1/auth/providers（公开）
+}
+
+message AuthInfoRequest {}
+
+message AuthInfoResponse {
+  repeated string enabled_providers = 1; // 已配置凭据的第三方登录
+  bool dev_login = 2;                    // 是否开启本地开发登录
+}
+
+message LoginUrlRequest {
+  string provider = 1; // google | github
+  string redirect = 2; // 登录后跳转的前端路径，默认 /studio
+}
+
+message LoginUrlResponse {
+  string url = 1;
+}
+
+message CallbackRequest {
+  string provider = 1;
+  string code = 2;
+  string state = 3;
+  string error = 4;
+}
+
+message CallbackResponse {
+  string redirect_url = 1;
+}
+
+message MeRequest {}
+
+message LogoutRequest {}
+
+message LogoutResponse {}
+
+message DevLoginRequest {
+  string email = 1;
+  string name = 2;
+}
