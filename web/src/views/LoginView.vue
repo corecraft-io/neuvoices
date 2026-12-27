@@ -65,9 +65,7 @@ async function devLogin() {
   <div class="login-wrap">
     <div class="login-grid">
       <section class="login-hero">
-        <div class="brand" style="font-size: 15px; letter-spacing: 0.08em; margin-bottom: 14px">
-          NEUVOICES · LOCAL TTS STUDIO
-        </div>
+        <img class="login-logo" src="/brand/logo.svg" alt="Neuvoices · Local TTS Studio" width="218" height="54" />
         <h1>
           把文字变成
           <span class="brand">有声音的表达</span>

@@ -42,7 +42,8 @@
         margin-bottom: 14px;
         font-size: 13px;
       }
-      .topbar .brand { color: var(--text); font-weight: 600; letter-spacing: 0.02em; }
+      .topbar .brand { color: var(--text); font-weight: 600; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 7px; }
+      .topbar .brand img { width: 22px; height: 22px; border-radius: 6px; display: block; }
       .topbar a { color: var(--muted); }
       .topbar a:hover { color: var(--text); text-decoration: none; }
       .card {
@@ -88,7 +89,7 @@
   <body>
     <main class="wrap">
       <div class="topbar">
-        <a class="brand" href="/">Neuvoices</a>
+        <a class="brand" href="/"><img src="/brand/icon.svg" alt="" width="22" height="22" />Neuvoices</a>
         <a href="/login">返回登录</a>
       </div>
       <article class="card">

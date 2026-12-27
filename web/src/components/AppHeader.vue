@@ -21,7 +21,10 @@ async function onMenuSelect(key: string) {
 <template>
   <header class="app-header">
     <div class="container app-header-inner">
-      <router-link to="/studio" class="brand" style="font-size: 19px">Neuvoices</router-link>
+      <router-link to="/studio" class="brand-lockup">
+        <img class="brand-mark" src="/brand/icon.svg" alt="" width="28" height="28" />
+        <span class="brand" style="font-size: 19px">Neuvoices</span>
+      </router-link>
       <nav class="app-nav">
         <router-link to="/studio">生成工作台</router-link>
         <router-link to="/voices">音色克隆</router-link>
