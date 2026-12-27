@@ -2,7 +2,7 @@ SHELL := /bin/bash
 ROOT := $(shell pwd)
 export PATH := $(HOME)/go/bin:$(PATH)
 
-.PHONY: all lib proto server cli web-install web-build dev test vet smoke-cli clean
+.PHONY: all lib proto server cli web-install web-build dev test vet smoke-cli package docker-up docker-down clean
 
 all: lib proto server cli web-build
 
@@ -41,5 +41,16 @@ vet:
 smoke-cli: cli
 	./scripts/smoke_cli.sh
 
+## 构建 Linux 部署包 dist/neuvoices-<version>-linux-<arch>.tar.gz（需在 Linux 上运行）
+package:
+	./scripts/package.sh
+
+## 容器部署（需先准备 ./models 与 .env）
+docker-up:
+	docker compose up -d --build
+
+docker-down:
+	docker compose down
+
 clean:
-	rm -rf bin web/dist data
+	rm -rf bin web/dist data dist

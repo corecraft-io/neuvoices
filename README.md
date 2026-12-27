@@ -57,8 +57,11 @@ neuvoices/
 ├── native/lib/                # libneutts 构建产物（gitignore，由 make lib 生成）
 ├── assets/voices/             # 22 个内置音色 .mtv + voices.json（含 VOICES.md 许可说明）
 ├── assets/neutts-data/        # 文本前端数据（中文 G2P 等，来自 neutts 包）
-├── etc/neuvoices.yaml         # 服务配置
-├── scripts/                   # build_lib.sh / gen_proto.sh / dev.sh / smoke_cli.sh
+├── etc/neuvoices.yaml         # 服务配置（本地开发）
+├── etc/neuvoices.docker.yaml  # 容器内配置模板
+├── deploy/                    # nginx.conf / neuvoices.service（systemd）部署示例
+├── scripts/                   # build_lib.sh / gen_proto.sh / dev.sh / smoke_cli.sh / package.sh
+├── Dockerfile / docker-compose.yml / .dockerignore
 ├── data/                      # 运行时生成（gitignore）：neuvoices.db、voices/<userId>/…
 └── Makefile
 ```
@@ -74,8 +77,9 @@ neuvoices/
   - `neutts-backbone-q8_0.gguf`
   - `neutts-decoder-q8_0.gguf`
   - `neutts-voice-encoder-q8_0.gguf`（音色克隆用）
+  - `japanese/`（102MB，日语支持需要）
 
-  模型可从 Hugging Face `neuphonic/neutts-mini-1` 获取（gated 仓库，需登录并同意条款）；路径可用 `TTS.ModelDir` / 环境变量 `NEUVOICES_MODEL_DIR` 覆盖。
+  模型可从 Hugging Face `neuphonic/neutts-mini-1` 获取（gated 仓库，需登录并同意条款）；服务端通过配置 `TTS.ModelDir` 指定（CLI 可用环境变量 `NEUVOICES_MODEL_DIR` 覆盖）。
 
 ## 快速开始
 
@@ -137,6 +141,7 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 | 配置 | 默认 | 说明 |
 | --- | --- | --- |
 | `Host` / `Port` | `127.0.0.1` / `8888` | 后端监听地址 |
+| `WebDir` | `./web/dist` | 前端构建产物目录；存在 `index.html` 时由 Go 服务直接托管（SPA 回退），两侧同源免配置静态服务器 |
 | `Auth.JwtSecret` | 必填（`${NEUVOICES_JWT_SECRET}`） | 会话 JWT 签名密钥 |
 | `Auth.CookieName` / `SessionTTLHours` | `nv_session` / `168` | 会话 Cookie 与有效期 |
 | `Auth.FrontendURL` | `http://127.0.0.1:5173` | 登录后跳转的前端地址 |
@@ -151,6 +156,77 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 | `TTS.QueueSize` | `4` | 引擎忙时允许排队的请求数，超出返回 `BUSY` |
 
 服务配置路径可用 `--f` 或环境变量 `NEUVOICES_CONFIG` 指定。
+
+## 部署
+
+服务端已内置静态托管：只要 `WebDir`（默认 `./web/dist`）下存在 `index.html`，单个 `neuvoicesd` 进程即可同时提供前端页面、REST 与 WebSocket，前面只需一层反向代理负责 HTTPS。
+
+> 注意：`libneutts` 与 `neuvoicesd` 含 cgo 原生代码，部署包必须在 **Linux** 上构建（macOS 产物不能直接在 Linux 运行）；模型文件不随包分发，需单独拷贝到服务器（约 225MB）。
+
+### 方式一：tar 包 + systemd + Nginx（传统服务器）
+
+```bash
+# 在 Linux 机器（或 Linux 容器）上执行
+make package        # 等价于 ./scripts/package.sh，输出 dist/neuvoices-<version>-linux-amd64.tar.gz
+```
+
+部署到服务器：
+
+```bash
+scp dist/neuvoices-*.tar.gz user@server:/opt/
+ssh user@server
+sudo tar -C /opt -xzf /opt/neuvoices-*.tar.gz && sudo mv /opt/neuvoices-<version>-linux-amd64 /opt/neuvoices
+# 模型放到 /opt/neutts-mini-1（三个 .gguf + japanese/ + config.json）
+
+cd /opt/neuvoices
+cp .env.example .env && chmod 600 .env   # 填写 JWT 密钥与 OAuth 凭据
+vim etc/neuvoices.yaml
+#   必改：Auth.FrontendURL=https://voice.example.com
+#         Auth.CallbackBaseURL=https://voice.example.com
+#         Auth.DevLogin=false
+#         TTS.ModelDir=/opt/neutts-mini-1
+#         TTS.DataDir=/var/lib/neuvoices（或保持 ./data 并 chown）
+
+sudo useradd -r -s /usr/sbin/nologin neuvoices
+sudo mkdir -p /opt/neuvoices/data && sudo chown -R neuvoices:neuvoices /opt/neuvoices/data
+sudo cp deploy/neuvoices.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now neuvoices
+sudo cp deploy/nginx.conf /etc/nginx/conf.d/neuvoices.conf   # 改域名与证书路径
+sudo nginx -t && sudo systemctl reload nginx
+curl -s https://voice.example.com/api/v1/health
+```
+
+OAuth 后台回调地址改为 `https://voice.example.com/api/v1/auth/{google,github}/callback`。证书可用 `certbot --nginx -d voice.example.com`。
+
+### 方式二：Docker Compose
+
+```bash
+# 0) 确保 runtime 子模块已拉取（首次克隆需要）
+git submodule update --init --recursive
+
+# 1) 模型放到仓库根目录 ./models（已在 .gitignore 与 .dockerignore 中）
+mkdir -p models && cp ../neutts-mini-1/*.gguf ../neutts-mini-1/config.json models/ && cp -R ../neutts-mini-1/japanese models/
+
+# 2) 环境变量
+cp .env.example .env   # 至少设置 NEUVOICES_JWT_SECRET；生产再设置域名与 OAuth 凭据
+
+# 3) 构建并启动（首次构建会编译 libneutts，需要网络与数分钟）
+make docker-up         # 等价于 docker compose up -d --build
+
+# 4) 前置 Nginx/Caddy 提供 HTTPS，反代到 127.0.0.1:8888（参考 deploy/nginx.conf）
+```
+
+- 容器配置模板见 `etc/neuvoices.docker.yaml`（镜像内为 `/app/etc/neuvoices.yaml`），`WebDir=/app/web/dist`，`ModelDir=/models`，`DataDir=/app/data`
+- 若对外域名为 `https://voice.example.com`，在 `.env` 设置 `NEUVOICES_FRONTEND_URL=https://voice.example.com`、`NEUVOICES_CALLBACK_BASE_URL=https://voice.example.com`（默认 `http://127.0.0.1:8888` 仅适合本地验证）
+- 登录库与克隆音色持久化在命名卷 `neuvoices-data`（挂载到 `/app/data`）；内置健康检查请求 `/api/v1/health`
+- 镜像包含 `bin/neuvoices` CLI，可用 `docker compose exec neuvoices /app/bin/neuvoices --help`
+
+### 单进程内网试跑（不配 Nginx）
+
+```bash
+cd /opt/neuvoices && set -a && source .env && set +a
+./bin/neuvoicesd -f etc/neuvoices.yaml     # 直接访问 http://服务器:8888（需把 Host 改为 0.0.0.0）
+```
 
 ## CLI 用法
 

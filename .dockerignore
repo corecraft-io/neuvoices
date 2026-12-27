@@ -1,0 +1,17 @@
+**/.git
+.trae
+.env
+.DS_Store
+*.log
+
+# 构建产物与运行时数据（不进入构建上下文）
+bin
+dist
+data
+models
+native/lib
+web/node_modules
+web/dist
+runtime/runtime/build
+runtime/runtime/_deps
+runtime/runtime/build_*

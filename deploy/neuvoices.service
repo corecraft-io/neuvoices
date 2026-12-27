@@ -1,0 +1,35 @@
+# systemd 单元文件示例
+# 安装：
+#   sudo cp deploy/neuvoices.service /etc/systemd/system/neuvoices.service
+#   sudo useradd -r -s /usr/sbin/nologin neuvoices
+#   sudo mkdir -p /opt/neuvoices && sudo chown -R neuvoices:neuvoices /opt/neuvoices/data
+#   sudo systemctl daemon-reload && sudo systemctl enable --now neuvoices
+# 前提：
+#   - 代码/产物在 /opt/neuvoices，前端构建产物在 /opt/neuvoices/web/dist
+#   - /opt/neuvoices/.env 包含 NEUVOICES_JWT_SECRET 及 OAuth 凭据
+#   - 已按生产环境修改 /opt/neuvoices/etc/neuvoices.yaml（FrontendURL/CallbackBaseURL/DevLogin/ModelDir）
+[Unit]
+Description=Neuvoices TTS web service
+Documentation=https://github.com/corecraft-io/neuvoices
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=neuvoices
+Group=neuvoices
+WorkingDirectory=/opt/neuvoices
+EnvironmentFile=/opt/neuvoices/.env
+Environment=LD_LIBRARY_PATH=/opt/neuvoices/native/lib
+ExecStart=/opt/neuvoices/bin/neuvoicesd -f /opt/neuvoices/etc/neuvoices.yaml
+Restart=on-failure
+RestartSec=3
+LimitNOFILE=65536
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+ReadWritePaths=/opt/neuvoices/data
+
+[Install]
+WantedBy=multi-user.target

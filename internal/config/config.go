@@ -16,6 +16,7 @@ type Config struct {
 	Host     string     `yaml:"Host"`
 	Port     int        `yaml:"Port"`
 	LogLevel string     `yaml:"LogLevel"`
+	WebDir   string     `yaml:"WebDir"` // 前端构建产物目录（含 index.html）；为空或不存在时不托管静态文件
 	Auth     AuthConfig `yaml:"Auth"`
 	TTS      TTSConfig  `yaml:"TTS"`
 }
@@ -109,6 +110,9 @@ func (c *Config) applyDefaults() {
 	}
 	if c.Port == 0 {
 		c.Port = 8888
+	}
+	if c.WebDir == "" {
+		c.WebDir = "./web/dist"
 	}
 	if c.Auth.CookieName == "" {
 		c.Auth.CookieName = "nv_session"

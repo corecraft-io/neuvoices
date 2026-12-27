@@ -1,0 +1,33 @@
+# 容器内使用的配置模板：镜像构建时复制为 /app/etc/neuvoices.yaml
+# 变量由 docker-compose.yml 的 environment（或 docker run -e）注入
+Name: neuvoices
+Host: 0.0.0.0
+Port: 8888
+LogLevel: info
+WebDir: /app/web/dist
+
+Auth:
+  JwtSecret: ${NEUVOICES_JWT_SECRET}
+  CookieName: nv_session
+  SessionTTLHours: 168
+  # 必须设为对外访问地址（https 域名），否则登录跳转/回调地址不正确
+  FrontendURL: ${NEUVOICES_FRONTEND_URL}
+  CallbackBaseURL: ${NEUVOICES_CALLBACK_BASE_URL}
+  DevLogin: false
+  Providers:
+    google:
+      ClientID: ${GOOGLE_CLIENT_ID}
+      ClientSecret: ${GOOGLE_CLIENT_SECRET}
+    github:
+      ClientID: ${GITHUB_CLIENT_ID}
+      ClientSecret: ${GITHUB_CLIENT_SECRET}
+
+TTS:
+  ModelDir: /models
+  VoicesDir: /app/assets/voices
+  FrontendDataDir: /app/assets/neutts-data
+  DataDir: /app/data
+  Threads: 0
+  NeuralEngine: off
+  MaxTextChars: 600
+  QueueSize: 4

@@ -42,6 +42,9 @@ TTS:
 	if cfg.Port != 8888 || cfg.Host != "127.0.0.1" || cfg.TTS.MaxTextChars != 600 || cfg.TTS.QueueSize != 4 {
 		t.Fatalf("defaults not applied: %+v", cfg)
 	}
+	if cfg.WebDir != "./web/dist" {
+		t.Fatalf("webdir default=%q", cfg.WebDir)
+	}
 	if cfg.TTS.ModelDir != "/tmp/models" || cfg.TTS.VoicesDir != "./assets/voices" {
 		t.Fatalf("tts config: %+v", cfg.TTS)
 	}

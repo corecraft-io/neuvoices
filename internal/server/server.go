@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 
 	"github.com/gorilla/websocket"
 	"github.com/zeromicro/go-zero/core/logx"
@@ -105,7 +108,7 @@ func New(cfg *config.Config) (*Server, error) {
 		Timeout:  true,
 		MaxBytes: true,
 	}
-	srv, err := rest.NewServer(rc)
+	srv, err := rest.NewServer(rc, s.staticOptions()...)
 	if err != nil {
 		users.Close()
 		if eng != nil {
@@ -139,6 +142,47 @@ func (s *Server) registerRoutes(srv *rest.Server) {
 		Path:    "/api/v1/ws/synthesize",
 		Handler: s.handleWS,
 	}, rest.WithTimeout(0))
+}
+
+// staticOptions 在 WebDir 下存在 index.html 时启用静态资源托管与 SPA 回退。
+// 单进程即可提供完整站点（生产可直接由 Nginx/Caddy 反代到本服务）。
+func (s *Server) staticOptions() []rest.RunOption {
+	dir := s.cfg.WebDir
+	if dir == "" {
+		return nil
+	}
+	indexPath := filepath.Join(dir, "index.html")
+	indexHTML, err := os.ReadFile(indexPath)
+	if err != nil {
+		logx.Infof("未找到前端构建产物 %s，静态资源托管未启用", indexPath)
+		return nil
+	}
+	return []rest.RunOption{
+		rest.WithFileServer("/", http.Dir(dir)),
+		rest.WithNotFoundHandler(spaFallback(indexHTML)),
+	}
+}
+
+// spaFallback 处理未命中静态文件与 API 路由的请求：/api 返回 JSON 404，其余 GET/HEAD 回退到 index.html。
+func spaFallback(indexHTML []byte) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", "接口不存在")
+			return
+		}
+		if r.Method != http.MethodGet && r.Method != http.MethodHead {
+			writeError(w, http.StatusNotFound, "NOT_FOUND", "资源不存在")
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Content-Length", strconv.Itoa(len(indexHTML)))
+		w.WriteHeader(http.StatusOK)
+		if r.Method == http.MethodHead {
+			return
+		}
+		_, _ = w.Write(indexHTML)
+	})
 }
 
 // EnabledProviders 返回已配置凭据的 OAuth 登录提供方。

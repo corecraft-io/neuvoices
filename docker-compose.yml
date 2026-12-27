@@ -1,0 +1,38 @@
+# 使用说明：
+#   1. 把模型文件放到 ./models（三个 .gguf + japanese/ + config.json，约 225MB）
+#   2. cp .env.example .env，填写 NEUVOICES_JWT_SECRET 及 OAuth 凭据；
+#      若对外域名为 https://voice.example.com，需设置：
+#        NEUVOICES_FRONTEND_URL=https://voice.example.com
+#        NEUVOICES_CALLBACK_BASE_URL=https://voice.example.com
+#   3. docker compose up -d --build
+#   4. 前置 Nginx/Caddy 负责 TLS（参考 deploy/nginx.conf，反代到 127.0.0.1:8888）
+services:
+  neuvoices:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: neuvoices:latest
+    container_name: neuvoices
+    restart: unless-stopped
+    environment:
+      NEUVOICES_JWT_SECRET: ${NEUVOICES_JWT_SECRET:?请在 .env 中设置 NEUVOICES_JWT_SECRET}
+      NEUVOICES_FRONTEND_URL: ${NEUVOICES_FRONTEND_URL:-http://127.0.0.1:8888}
+      NEUVOICES_CALLBACK_BASE_URL: ${NEUVOICES_CALLBACK_BASE_URL:-http://127.0.0.1:8888}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+    ports:
+      - "127.0.0.1:8888:8888"
+    volumes:
+      - ./models:/models:ro
+      - neuvoices-data:/app/data
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8888/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+volumes:
+  neuvoices-data:

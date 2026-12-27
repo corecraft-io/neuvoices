@@ -12,6 +12,9 @@
 *.test
 *.out
 
+# 部署打包产物
+/dist/
+
 # 前端
 /web/node_modules/
 /web/dist/

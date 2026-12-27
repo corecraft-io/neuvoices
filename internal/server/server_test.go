@@ -48,10 +48,22 @@ func newTestEnv(t *testing.T) *testEnv {
 	port := ln.Addr().(*net.TCPAddr).Port
 	_ = ln.Close()
 
+	webDir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(webDir, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(webDir, "index.html"), []byte(`<div id="app"></div>`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(webDir, "assets", "app.js"), []byte(`console.log("ok")`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
 	cfg := &config.Config{
-		Name: "neuvoices-test",
-		Host: "127.0.0.1",
-		Port: port,
+		Name:   "neuvoices-test",
+		Host:   "127.0.0.1",
+		Port:   port,
+		WebDir: webDir,
 		Auth: config.AuthConfig{
 			JwtSecret:       "test-secret",
 			CookieName:      "nv_session",
