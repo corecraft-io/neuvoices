@@ -8,6 +8,8 @@ import (
 	"strings"
 
 	"gopkg.in/yaml.v3"
+
+	"github.com/corecraft-io/neuvoices/internal/pronounce"
 )
 
 // Config 是服务完整配置。
@@ -60,6 +62,9 @@ type TTSConfig struct {
 	NeuralEngine    string `yaml:"NeuralEngine"`
 	MaxTextChars    int    `yaml:"MaxTextChars"`
 	QueueSize       int    `yaml:"QueueSize"`
+	// Pronunciations 是合成前的发音替换词典（原文 → 读法，如 "A股" → "诶股"）。
+	// 可通过环境变量 NEUVOICES_PRONUNCIATIONS（JSON 对象）追加/覆盖。
+	Pronunciations map[string]string `yaml:"Pronunciations"`
 }
 
 var envRe = regexp.MustCompile(`\$\{([A-Za-z_][A-Za-z0-9_]*)\}`)
@@ -95,11 +100,33 @@ func Load(path string) (*Config, error) {
 	if err := yaml.Unmarshal([]byte(expandEnv(string(raw))), &cfg); err != nil {
 		return nil, fmt.Errorf("解析配置 %s 失败: %w", path, err)
 	}
+	if err := cfg.applyEnvOverrides(); err != nil {
+		return nil, err
+	}
 	cfg.applyDefaults()
 	if err := cfg.Validate(); err != nil {
 		return nil, err
 	}
 	return &cfg, nil
+}
+
+// applyEnvOverrides 处理无法直接写进 YAML 的环境变量覆盖项。
+func (c *Config) applyEnvOverrides() error {
+	raw := strings.TrimSpace(os.Getenv("NEUVOICES_PRONUNCIATIONS"))
+	if raw == "" {
+		return nil
+	}
+	extra, err := pronounce.ParseJSON(raw)
+	if err != nil {
+		return fmt.Errorf("解析环境变量 NEUVOICES_PRONUNCIATIONS 失败: %w", err)
+	}
+	if c.TTS.Pronunciations == nil {
+		c.TTS.Pronunciations = make(map[string]string, len(extra))
+	}
+	for from, to := range extra {
+		c.TTS.Pronunciations[from] = to
+	}
+	return nil
 }
 
 func (c *Config) applyDefaults() {
@@ -160,6 +187,9 @@ func (c *Config) Validate() error {
 	}
 	if c.TTS.QueueSize < 0 {
 		return fmt.Errorf("TTS.QueueSize 不能为负数")
+	}
+	if err := pronounce.Validate(c.TTS.Pronunciations); err != nil {
+		return fmt.Errorf("TTS.Pronunciations 无效: %w", err)
 	}
 	return nil
 }

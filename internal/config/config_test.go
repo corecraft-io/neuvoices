@@ -56,6 +56,50 @@ TTS:
 	}
 }
 
+func TestLoadPronunciationsAndEnvOverride(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	content := `
+Auth:
+  JwtSecret: s
+TTS:
+  Pronunciations:
+    "A股": "诶股"
+    "B股": "币股"
+`
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("NEUVOICES_PRONUNCIATIONS", `{"B股":"必股","H股":"艾尺股"}`)
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.TTS.Pronunciations["A股"] != "诶股" ||
+		cfg.TTS.Pronunciations["B股"] != "必股" ||
+		cfg.TTS.Pronunciations["H股"] != "艾尺股" {
+		t.Fatalf("pronunciations=%v", cfg.TTS.Pronunciations)
+	}
+}
+
+func TestLoadInvalidPronunciations(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	if err := os.WriteFile(path, []byte("Auth:\n  JwtSecret: s\nTTS:\n  Pronunciations:\n    \"A股\": \"\"\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(path); err == nil {
+		t.Fatal("expected error for empty pronunciation value")
+	}
+
+	path2 := filepath.Join(t.TempDir(), "c2.yaml")
+	if err := os.WriteFile(path2, []byte("Auth:\n  JwtSecret: s\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("NEUVOICES_PRONUNCIATIONS", `{"A股":`)
+	if _, err := Load(path2); err == nil {
+		t.Fatal("expected error for invalid env json")
+	}
+}
+
 func TestLoadRequiresJwtSecret(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.yaml")
 	if err := os.WriteFile(path, []byte("Name: x\n"), 0o644); err != nil {

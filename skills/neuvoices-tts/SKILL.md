@@ -40,6 +40,7 @@ Scripts resolve the repo automatically in this order: `NEUVOICES_ROOT` → symli
 - `NEUVOICES_DATA_DIR` — data dir for cloned voices (`<root>/data`; CLI clones live in `voices/local/`).
 - `NEUVOICES_BASE_URL` / `NEUVOICES_API_URL` — e.g. `http://127.0.0.1:8888` to use API mode.
 - `NEUVOICES_API_KEY` — must match server `Auth.APIKey` (`NEUVOICES_API_KEY` env of `neuvoicesd`).
+- `NEUVOICES_PRONUNCIATIONS` — optional JSON pronunciation dictionary inherited by CLI and server, e.g. `{"A股":"诶股"}`; CLI also accepts `--pronunciation 'A股=诶股'`.
 
 Preflight:
 
@@ -161,7 +162,7 @@ Response headers: `X-Neuvoices-Sample-Rate`, `X-Neuvoices-Duration` (seconds), `
 - Do not start servers with `nohup ... &` under sandboxed agents; prefer CLI or a managed process/service. When reusing an already-listening server, do not stop it afterward.
 - Never delete per-segment temp files inside a loop; overwrite fixed temp paths (`.neuvoices_batch.json`, `.fix_tmp/`, `*.tmp.wav`) to avoid sandbox bulk-delete confirmations.
 - Limits: REST/WS service rejects texts > 600 chars and synthesis caps around 30 s per request (`cut_short` header/flag). Chunk long text (default 60 chars) rather than sending a huge paragraph.
-- Chinese TTS has no unsupported-character replacement rules; verify numbers/dates pronunciation in QA if critical.
+- Chinese TTS reads Latin letters/digits literally; add pronunciation rules such as `{"A股":"诶股"}` via `TTS.Pronunciations` / `NEUVOICES_PRONUNCIATIONS` (or rewrite the segment text) and verify numbers/dates pronunciation in QA if critical.
 - Rate QA is per voice: male/female or cloned voices may differ; don't rely only on the global average.
 - Cloned voice quality depends on 5–8 s clean reference audio with a verbatim transcript; use 3–20 s WAV and the exact same language. Never expose `Auth.APIKey` publicly.
 

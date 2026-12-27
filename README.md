@@ -167,8 +167,11 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 | `TTS.Threads` / `TTS.NeuralEngine` | `0` / `background` | 线程数与 Apple Neural Engine 模式（`background`/`wait`/`off`） |
 | `TTS.MaxTextChars` | `600` | 单次合成文本上限（约 30 秒） |
 | `TTS.QueueSize` | `4` | 引擎忙时允许排队的请求数，超出返回 `BUSY` |
+| `TTS.Pronunciations` | `{"A股":"诶股"}`（示例配置） | 合成前发音替换词典（原文 → 读法），前端仍展示原文；如把 `A股` 读成 `诶股`。可用环境变量 `NEUVOICES_PRONUNCIATIONS`（JSON 对象）追加/覆盖，如 `NEUVOICES_PRONUNCIATIONS='{"B股":"必股"}'` |
 
 服务配置路径可用 `--f` 或环境变量 `NEUVOICES_CONFIG` 指定。
+
+发音替换词典同时作用于 WebSocket、REST（`/api/v1/synthesize`、`/v1/audio/speech`）与 CLI（`--pronunciation 'A股=诶股'`，可重复；或环境变量 `NEUVOICES_PRONUNCIATIONS`）。替换按最长原文优先、单次扫描，不会对替换结果二次替换；AI Skill 的 API/CLI 模式会自动继承。
 
 ## 部署
 
@@ -264,7 +267,7 @@ make cli        # 输出 bin/neuvoices（需先 make lib）
 ./bin/neuvoices --help
 ```
 
-公共 flag：`--model-dir`、`--voices-dir`、`--frontend-data-dir`、`--data-dir`、`--threads`、`--neural-engine background|wait|off`、`--seed`（默认自动发现 `./models`、`../neutts-mini-1` 等路径，也可用环境变量 `NEUVOICES_MODEL_DIR` 等覆盖）。
+公共 flag：`--model-dir`、`--voices-dir`、`--frontend-data-dir`、`--data-dir`、`--threads`、`--neural-engine background|wait|off`、`--seed`、`--pronunciation FROM=TO`（可重复，如 `--pronunciation 'A股=诶股'`；也可用环境变量 `NEUVOICES_PRONUNCIATIONS` JSON；默认自动发现 `./models`、`../neutts-mini-1` 等路径，也可用环境变量 `NEUVOICES_MODEL_DIR` 等覆盖）。
 
 ```bash
 # 单条

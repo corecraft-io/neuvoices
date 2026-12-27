@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/corecraft-io/neuvoices/internal/pronounce"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 )
 
@@ -168,6 +169,11 @@ func runSynth(args []string) int {
 	if !parseFlags(o, args) {
 		return 0
 	}
+	pronDict, err := o.pronunciationDict()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		return 2
+	}
 
 	jobs, err := loadJobs(texts, input)
 	if err != nil {
@@ -243,7 +249,7 @@ func runSynth(args []string) int {
 		fmt.Printf("[%d/%d] %s/%s: %s\n", idx+1, len(jobs), lang, displayVoice, text)
 
 		req := tts.SynthRequest{
-			Text:     job.Text,
+			Text:     pronounce.Replace(job.Text, pronDict),
 			Voice:    v,
 			Language: lang,
 			HasSeed:  job.Seed != nil || o.hasSeed(),

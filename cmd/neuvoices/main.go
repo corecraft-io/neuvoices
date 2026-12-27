@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/corecraft-io/neuvoices/internal/pronounce"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 	"github.com/corecraft-io/neuvoices/internal/voice"
 )
@@ -33,6 +34,7 @@ const usageText = `neuvoices - NeuTTS Mini 1 命令行 TTS 工具
   --threads N              CPU 线程数，0 为自动
   --neural-engine MODE     background | wait | off（默认 background）
   --seed N                 固定随机种子（默认随机）
+  --pronunciation FROM=TO  发音替换（可重复，如 "A股=诶股"；也可用环境变量 NEUVOICES_PRONUNCIATIONS JSON）
 
 运行 "neuvoices <子命令> -h" 查看各子命令完整参数。
 `
@@ -52,6 +54,7 @@ type options struct {
 	threads         int
 	neuralEngine    string
 	seed            int64
+	pronunciation   stringList
 }
 
 func defaultDir(envName string, candidates ...string) string {
@@ -91,10 +94,41 @@ func newOptions(name string) *options {
 	o.fs.IntVar(&o.threads, "threads", 0, "CPU 线程数，0 为自动")
 	o.fs.StringVar(&o.neuralEngine, "neural-engine", "background", "background | wait | off")
 	o.fs.Int64Var(&o.seed, "seed", -1, "固定随机种子（默认随机）")
+	o.fs.Var(&o.pronunciation, "pronunciation", `发音替换规则 FROM=TO（可重复，如 "A股=诶股"）`)
 	return o
 }
 
 func (o *options) hasSeed() bool { return o.seed >= 0 }
+
+// pronunciationDict 合并环境变量 NEUVOICES_PRONUNCIATIONS（JSON）与 --pronunciation 参数（后者优先）。
+func (o *options) pronunciationDict() (map[string]string, error) {
+	dict := map[string]string{}
+	if raw := strings.TrimSpace(os.Getenv("NEUVOICES_PRONUNCIATIONS")); raw != "" {
+		parsed, err := pronounce.ParseJSON(raw)
+		if err != nil {
+			return nil, fmt.Errorf("环境变量 NEUVOICES_PRONUNCIATIONS 解析失败: %w", err)
+		}
+		for from, to := range parsed {
+			dict[from] = to
+		}
+	}
+	for _, rule := range o.pronunciation {
+		idx := strings.Index(rule, "=")
+		if idx <= 0 || idx == len(rule)-1 {
+			return nil, fmt.Errorf(`--pronunciation 需要 FROM=TO 格式（例如 "A股=诶股"），收到 %q`, rule)
+		}
+		from := strings.TrimSpace(rule[:idx])
+		to := strings.TrimSpace(rule[idx+1:])
+		if from == "" || to == "" {
+			return nil, fmt.Errorf(`--pronunciation 的原文和读法都不能为空，收到 %q`, rule)
+		}
+		dict[from] = to
+	}
+	if err := pronounce.Validate(dict); err != nil {
+		return nil, fmt.Errorf("发音词典无效: %w", err)
+	}
+	return dict, nil
+}
 
 func (o *options) engine() (*tts.Engine, error) {
 	return tts.Open(tts.Config{
@@ -220,6 +254,11 @@ func runClone(args []string) int {
 		fmt.Fprintln(os.Stderr, "clone 需要 --name、--audio、--transcript")
 		return 2
 	}
+	pronDict, err := o.pronunciationDict()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "%v\n", err)
+		return 2
+	}
 	if err := voice.ValidateName(name); err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
 		return 2
@@ -307,7 +346,7 @@ func runClone(args []string) int {
 	for i, text := range say {
 		outPath := filepath.Join(outDir, fmt.Sprintf("%s_%02d.wav", name, i+1))
 		req := tts.SynthRequest{
-			Text:     text,
+			Text:     pronounce.Replace(text, pronDict),
 			Voice:    name,
 			Language: language,
 			HasSeed:  o.hasSeed(),

@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	pb "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1"
+	"github.com/corecraft-io/neuvoices/internal/pronounce"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 )
 
@@ -44,6 +45,7 @@ func (s *Server) resolveSynthRequest(c caller, text, voice, language string, see
 		return tts.SynthRequest{}, &synthHTTPError{http.StatusBadRequest, "TEXT_TOO_LONG",
 			fmt.Sprintf("文本过长（%d 字符，上限 %d，约 30 秒），请分段后再生成", n, s.cfg.TTS.MaxTextChars)}
 	}
+	text = pronounce.Replace(text, s.cfg.TTS.Pronunciations)
 	language = strings.TrimSpace(language)
 	if language == "" {
 		language = "en"

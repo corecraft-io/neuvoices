@@ -19,6 +19,7 @@ import (
 
 	pb "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1"
 	"github.com/corecraft-io/neuvoices/internal/auth"
+	"github.com/corecraft-io/neuvoices/internal/pronounce"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 	"github.com/corecraft-io/neuvoices/internal/voice"
 )
@@ -201,6 +202,7 @@ func (s *Server) runSynthesis(ctx context.Context, sess *wsSession, user *auth.U
 		sess.sendError("TEXT_TOO_LONG", fmt.Sprintf("文本过长（%d 字符，上限 %d，约 30 秒），请分段后再生成", n, s.cfg.TTS.MaxTextChars))
 		return
 	}
+	text = pronounce.Replace(text, s.cfg.TTS.Pronunciations)
 	language := strings.TrimSpace(start.Language)
 	if language == "" {
 		language = "en"

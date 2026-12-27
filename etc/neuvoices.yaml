@@ -32,3 +32,7 @@ TTS:
   NeuralEngine: background
   MaxTextChars: 600
   QueueSize: 4
+  # 发音替换词典（原文 → 读法）：合成前替换，前端仍展示原文。
+  # 也可用环境变量 NEUVOICES_PRONUNCIATIONS 传入 JSON 对象追加/覆盖，如 {"A股":"诶股"}
+  Pronunciations:
+    "A股": "诶股"
