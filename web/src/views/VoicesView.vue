@@ -5,7 +5,7 @@ import { NAlert, NButton, NInput, NSelect, useMessage } from 'naive-ui'
 import AppHeader from '../components/AppHeader.vue'
 import { ApiError, api } from '../api/client'
 import { parseWavInfo, type WavInfo } from '../audio/player'
-import { LANGUAGE_OPTIONS, langLabel } from '../constants'
+import { LANGUAGE_LABELS, LANGUAGE_OPTIONS, baseLang, langLabel } from '../constants'
 import { useStreamSynth } from '../composables/useStreamSynth'
 import { useVoicesStore } from '../stores/voices'
 import type { Voice } from '../gen/neuvoices/v1/common'
@@ -69,6 +69,25 @@ const wavMeta = computed(() => {
   if (!wavInfo.value) return ''
   const ch = wavInfo.value.channels === 1 ? '单声道' : `${wavInfo.value.channels} 声道`
   return `${wavInfo.value.sampleRate} Hz · ${wavInfo.value.bitsPerSample}-bit · ${ch}`
+})
+
+// 内置音色按语言聚合：中文优先，其余按语言选项顺序；组内按名称排序
+const builtinGroups = computed(() => {
+  const map = new Map<string, Voice[]>()
+  for (const v of voiceStore.builtin) {
+    const key = baseLang(v.language || '')
+    if (!map.has(key)) map.set(key, [])
+    map.get(key)!.push(v)
+  }
+  const preferred = ['zh', ...Object.keys(LANGUAGE_LABELS).filter((l) => l !== 'zh')]
+  const langs = [
+    ...preferred.filter((l) => map.has(l)),
+    ...Array.from(map.keys()).filter((l) => !preferred.includes(l)),
+  ]
+  return langs.map((lang) => {
+    const voices = map.get(lang)!.slice().sort((a, b) => a.name.localeCompare(b.name))
+    return { lang, label: langLabel(lang), count: voices.length, voices }
+  })
 })
 
 const canSubmit = computed(
@@ -458,15 +477,22 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div class="panel">
+        <div class="panel builtin-panel">
           <div class="panel-title">
             <span>内置音色（{{ voiceStore.builtin.length }}）</span>
             <span class="muted small">来自开源数据集，只读</span>
           </div>
-          <div class="builtin-grid">
-            <div v-for="v in voiceStore.builtin" :key="v.name" class="builtin-chip" :title="v.transcript">
-              <div class="name">{{ v.name }}</div>
-              <div class="lang">{{ langLabel(v.language) }}</div>
+          <div class="builtin-groups">
+            <div v-for="g in builtinGroups" :key="g.lang" class="builtin-group">
+              <div class="builtin-group-head">
+                <span class="builtin-group-title">{{ g.label }}</span>
+                <span class="builtin-group-count">{{ g.count }}</span>
+              </div>
+              <div class="builtin-chips">
+                <div v-for="v in g.voices" :key="v.name" class="builtin-chip" :title="v.transcript">
+                  {{ v.name }}
+                </div>
+              </div>
             </div>
           </div>
           <div v-if="!voiceStore.loaded" class="muted small" style="margin-top: 8px">音色加载中…</div>

@@ -196,9 +196,130 @@ a {
 .login-wrap {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 16px;
   padding: 48px 24px;
+}
+
+.legal-links {
+  margin: 0;
+  font-size: 12px;
+  color: var(--nv-muted);
+  text-align: center;
+}
+
+.legal-links a {
+  color: var(--nv-muted);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(148, 163, 184, 0.35);
+}
+
+.legal-links a:hover {
+  color: var(--nv-text);
+  border-bottom-color: var(--nv-primary);
+}
+
+/* ---------- 法律条款页（隐私权政策 / 服务条款） ---------- */
+
+.legal-wrap {
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 28px 24px 56px;
+}
+
+.legal-topbar {
+  margin-bottom: 12px;
+}
+
+.legal-back {
+  font-size: 13px;
+  color: var(--nv-muted);
+  text-decoration: none;
+}
+
+.legal-back:hover {
+  color: var(--nv-text);
+}
+
+.legal-card {
+  padding: 28px 32px;
+}
+
+.legal-card h1 {
+  margin: 0 0 6px;
+  font-size: 24px;
+  letter-spacing: 0.01em;
+}
+
+.legal-card .legal-meta {
+  margin: 0 0 22px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--nv-border);
+  color: var(--nv-muted);
+  font-size: 12px;
+}
+
+.legal-section {
+  margin-bottom: 20px;
+}
+
+.legal-section:last-child {
+  margin-bottom: 0;
+}
+
+.legal-section h2 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--nv-text);
+}
+
+.legal-section p {
+  margin: 0 0 8px;
+  color: #c7cddd;
+  font-size: 13.5px;
+  line-height: 1.85;
+}
+
+.legal-section ul {
+  margin: 6px 0 8px;
+  padding-left: 20px;
+}
+
+.legal-section li {
+  margin-bottom: 6px;
+  color: #c7cddd;
+  font-size: 13.5px;
+  line-height: 1.8;
+}
+
+.legal-section a {
+  color: var(--nv-cyan);
+  text-decoration: none;
+  word-break: break-all;
+}
+
+.legal-section a:hover {
+  text-decoration: underline;
+}
+
+.legal-section code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: rgba(148, 163, 184, 0.12);
+  font-size: 12px;
+}
+
+@media (max-width: 640px) {
+  .legal-wrap {
+    padding: 18px 14px 40px;
+  }
+
+  .legal-card {
+    padding: 20px 18px;
+  }
 }
 
 .login-grid {
@@ -638,27 +759,76 @@ a {
   font-size: 14px;
 }
 
-.builtin-grid {
+.builtin-panel {
+  padding: 16px;
+}
+
+.builtin-panel .panel-title {
+  margin-bottom: 10px;
+}
+
+/* 按语言聚合的紧凑排布：两列分组，组内芯片自动换行 */
+.builtin-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
-  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 14px;
+}
+
+.builtin-group {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.builtin-group-head {
+  flex: 0 0 54px;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  padding-top: 3px;
+  white-space: nowrap;
+}
+
+.builtin-group-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--nv-muted);
+}
+
+.builtin-group-count {
+  font-size: 11px;
+  color: var(--nv-muted);
+  opacity: 0.75;
+}
+
+.builtin-chips {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
 }
 
 .builtin-chip {
   border: 1px solid var(--nv-border);
-  border-radius: 9px;
-  padding: 7px 10px;
-  background: rgba(148, 163, 184, 0.04);
+  border-radius: 6px;
+  padding: 1px 8px;
+  background: rgba(148, 163, 184, 0.05);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.75;
+  transition: border-color 0.15s ease;
 }
 
-.builtin-chip .name {
-  font-weight: 600;
-  font-size: 13px;
+.builtin-chip:hover {
+  border-color: rgba(124, 92, 255, 0.5);
 }
 
-.builtin-chip .lang {
-  font-size: 11px;
-  color: var(--nv-muted);
+@media (max-width: 640px) {
+  .builtin-groups {
+    grid-template-columns: 1fr;
+  }
 }
 
 .callback-wrap {

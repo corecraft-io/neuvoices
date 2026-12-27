@@ -20,7 +20,7 @@ const version = "0.1.0"
 const usageText = `neuvoices - NeuTTS Mini 1 命令行 TTS 工具
 
 用法:
-  neuvoices synth   [flags]        单条或批量合成 WAV
+  neuvoices synth   [flags]        单条或批量合成 WAV（txt/jsonl/分段 JSON）
   neuvoices voices  [flags]        列出内置与克隆音色
   neuvoices clone   [flags]        克隆音色并可选试听
   neuvoices version                显示版本
@@ -325,4 +325,3 @@ func runClone(args []string) int {
 	}
 	return 0
 }
-

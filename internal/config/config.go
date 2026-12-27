@@ -29,6 +29,7 @@ type AuthConfig struct {
 	CallbackBaseURL string    `yaml:"CallbackBaseURL"`
 	CookieSecure    *bool     `yaml:"CookieSecure"`
 	DevLogin        bool      `yaml:"DevLogin"`
+	APIKey          string    `yaml:"APIKey"` // 非空时开启本地 API Key 鉴权（X-API-Key / Authorization: Bearer），身份映射 local
 	Providers       Providers `yaml:"Providers"`
 }
 

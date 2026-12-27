@@ -1,8 +1,10 @@
 package server
 
 import (
+	"crypto/subtle"
 	"encoding/json"
 	"net/http"
+	"strings"
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
@@ -11,6 +13,7 @@ import (
 
 	pb "github.com/corecraft-io/neuvoices/gen/go/neuvoices/v1"
 	"github.com/corecraft-io/neuvoices/internal/auth"
+	"github.com/corecraft-io/neuvoices/internal/voice"
 )
 
 var (
@@ -56,6 +59,41 @@ func (s *Server) requireUser(w http.ResponseWriter, r *http.Request) (*auth.User
 		return nil, false
 	}
 	return &u, true
+}
+
+// caller 表示一次请求的调用身份：Cookie 登录用户，或本地 API Key。
+type caller struct {
+	UserID  string // Cookie 登录用户 ID；API Key 调用为空
+	OwnerID string // 克隆音色归属：用户 ID，或 API Key 对应的 local
+	APIKey  bool
+}
+
+func apiKeyFromRequest(r *http.Request) string {
+	if k := strings.TrimSpace(r.Header.Get("X-API-Key")); k != "" {
+		return k
+	}
+	authz := strings.TrimSpace(r.Header.Get("Authorization"))
+	if len(authz) > 7 && strings.EqualFold(authz[:7], "Bearer ") {
+		return strings.TrimSpace(authz[7:])
+	}
+	return ""
+}
+
+// requireCaller 优先校验 API Key（需配置 Auth.APIKey），否则回落到 Cookie 登录。
+func (s *Server) requireCaller(w http.ResponseWriter, r *http.Request) (caller, bool) {
+	if key := apiKeyFromRequest(r); key != "" {
+		cfgKey := s.cfg.Auth.APIKey
+		if cfgKey != "" && subtle.ConstantTimeCompare([]byte(key), []byte(cfgKey)) == 1 {
+			return caller{OwnerID: voice.LocalOwner, APIKey: true}, true
+		}
+		writeError(w, http.StatusUnauthorized, "UNAUTHENTICATED", "API Key 无效")
+		return caller{}, false
+	}
+	u, ok := s.requireUser(w, r)
+	if !ok {
+		return caller{}, false
+	}
+	return caller{UserID: u.ID, OwnerID: u.ID}, true
 }
 
 func userToPB(u *auth.User) *pb.User {

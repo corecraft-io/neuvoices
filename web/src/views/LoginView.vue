@@ -146,5 +146,11 @@ async function devLogin() {
         </template>
       </section>
     </div>
+    <p class="legal-links">
+      登录即表示你同意
+      <a href="/terms.html">服务条款</a>
+      与
+      <a href="/privacy.html">隐私权政策</a>
+    </p>
   </div>
 </template>

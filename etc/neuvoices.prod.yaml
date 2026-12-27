@@ -1,0 +1,36 @@
+# 生产环境配置模板（tar + systemd + Nginx 部署，域名 https://neuvoices.quantaai.top）
+# 用法：部署到 /opt/neuvoices 后执行 cp etc/neuvoices.prod.yaml etc/neuvoices.yaml，按实际路径微调。
+# 机密信息（JWT 密钥、OAuth 凭据、API Key）通过 /opt/neuvoices/.env 注入，不写入本文件。
+Name: neuvoices
+Host: 127.0.0.1
+Port: 8888
+LogLevel: info
+WebDir: /opt/neuvoices/web/dist
+
+Auth:
+  JwtSecret: ${NEUVOICES_JWT_SECRET}
+  CookieName: nv_session
+  SessionTTLHours: 168
+  # 公网 HTTPS 域名（前后端同域，Cookie Secure 自动开启）
+  FrontendURL: https://neuvoices.quantaai.top
+  CallbackBaseURL: https://neuvoices.quantaai.top
+  DevLogin: false
+  # 本地脚本/AI 工具调用 API 时使用（可选）
+  APIKey: ${NEUVOICES_API_KEY}
+  Providers:
+    google:
+      ClientID: ${GOOGLE_CLIENT_ID}
+      ClientSecret: ${GOOGLE_CLIENT_SECRET}
+    github:
+      ClientID: ${GITHUB_CLIENT_ID}
+      ClientSecret: ${GITHUB_CLIENT_SECRET}
+
+TTS:
+  ModelDir: /opt/neutts-mini-1
+  VoicesDir: /opt/neuvoices/assets/voices
+  FrontendDataDir: /opt/neuvoices/assets/neutts-data
+  DataDir: /opt/neuvoices/data
+  Threads: 0
+  NeuralEngine: off
+  MaxTextChars: 600
+  QueueSize: 4

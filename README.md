@@ -60,7 +60,8 @@ neuvoices/
 ├── etc/neuvoices.yaml         # 服务配置（本地开发）
 ├── etc/neuvoices.docker.yaml  # 容器内配置模板
 ├── deploy/                    # nginx.conf / neuvoices.service（systemd）部署示例
-├── scripts/                   # build_lib.sh / gen_proto.sh / dev.sh / smoke_cli.sh / package.sh
+├── skills/neuvoices-tts/      # AI 工具 Skill（SKILL.md + 旁白流水线脚本 + references）
+├── scripts/                   # build_lib.sh / gen_proto.sh / dev.sh / smoke_cli.sh / package.sh / install_skill.sh
 ├── Dockerfile / docker-compose.yml / .dockerignore
 ├── data/                      # 运行时生成（gitignore）：neuvoices.db、voices/<userId>/…
 └── Makefile
@@ -118,12 +119,21 @@ cd web && npm run build   # 输出 web/dist
 ### 配置 Google / GitHub 登录
 
 1. **Google**（Google Cloud Console → OAuth 2.0 Client ID，Web 应用）
-   - Authorized redirect URI：`http://127.0.0.1:8888/api/v1/auth/google/callback`
+   - Authorized redirect URIs：
+     - 本地：`http://127.0.0.1:8888/api/v1/auth/google/callback`
+     - 线上：`https://neuvoices.quantaai.top/api/v1/auth/google/callback`
+   - 应用隐私权政策链接：`https://neuvoices.quantaai.top/privacy`
+   - 应用服务条款链接：`https://neuvoices.quantaai.top/terms`
+   - 说明：两个页面是独立静态文件 `web/public/privacy.html`、`web/public/terms.html`，可通过 `/privacy`、`/terms`（或 `/privacy.html`、`/terms.html`）访问；本地为 `http://127.0.0.1:5173/privacy`、`/terms`
    - 设置环境变量：`GOOGLE_CLIENT_ID`、`GOOGLE_CLIENT_SECRET`
 2. **GitHub**（Settings → Developer settings → OAuth Apps）
-   - Authorization callback URL：`http://127.0.0.1:8888/api/v1/auth/github/callback`
+   - Authorization callback URL：本地 `http://127.0.0.1:8888/api/v1/auth/github/callback`；线上 `https://neuvoices.quantaai.top/api/v1/auth/github/callback`
    - 设置环境变量：`GITHUB_CLIENT_ID`、`GITHUB_CLIENT_SECRET`
-3. 启动前导出（示例见 `.env.example`）：
+3. 启动前导出（示例见 `.env.example`），或使用交互式向导自动完成 Google 配置（打开控制台、写入 `.env`、校验是否启用）：
+
+```bash
+./scripts/setup_google_oauth.sh
+```
 
 ```bash
 export NEUVOICES_JWT_SECRET='请换成强随机值'
@@ -131,6 +141,8 @@ export GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
 export GITHUB_CLIENT_ID=... GITHUB_CLIENT_SECRET=...
 ./bin/neuvoicesd
 ```
+
+`make dev` / `scripts/dev.sh` 会自动加载仓库根目录的 `.env`（已存在的环境变量优先）；Docker Compose 与 systemd 也会注入 `.env`。
 
 未配置凭据的提供方：登录页对应按钮禁用并提示；直接访问 `/api/v1/auth/{provider}/login` 返回 `503 PROVIDER_NOT_CONFIGURED`。
 
@@ -147,6 +159,7 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 | `Auth.FrontendURL` | `http://127.0.0.1:5173` | 登录后跳转的前端地址 |
 | `Auth.CallbackBaseURL` | `http://127.0.0.1:8888` | 拼 OAuth 回调地址 |
 | `Auth.DevLogin` | `true`（仅示例配置） | 本地开发一键登录，生产请关闭 |
+| `Auth.APIKey` | 空（`${NEUVOICES_API_KEY}`） | 本地 API Key（可选）；设置后 REST 接口支持 `X-API-Key` / `Authorization: Bearer`，身份映射 `local`（可用内置音色与 `data/voices/local` 下的克隆音色） |
 | `TTS.ModelDir` | `../neutts-mini-1` | 模型目录 |
 | `TTS.VoicesDir` | `./assets/voices` | 内置音色目录 |
 | `TTS.FrontendDataDir` | `./assets/neutts-data` | 文本前端数据目录 |
@@ -162,6 +175,21 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 服务端已内置静态托管：只要 `WebDir`（默认 `./web/dist`）下存在 `index.html`，单个 `neuvoicesd` 进程即可同时提供前端页面、REST 与 WebSocket，前面只需一层反向代理负责 HTTPS。
 
 > 注意：`libneutts` 与 `neuvoicesd` 含 cgo 原生代码，部署包必须在 **Linux** 上构建（macOS 产物不能直接在 Linux 运行）；模型文件不随包分发，需单独拷贝到服务器（约 225MB）。
+
+### 方式零：GitHub Actions 自动构建（推荐）
+
+推送代码到 `main` 或推送 `v*` 标签（也支持 Actions 页面手动触发）即自动执行 [.github/workflows/build.yml](.github/workflows/build.yml)：
+
+- **Linux 部署包**：Actions artifact `neuvoices-linux-package`，产物 `dist/neuvoices-<版本>-linux-amd64.tar.gz`（含 `bin/neuvoicesd`、`bin/neuvoices`、`native/lib/libneutts.so`、`web/dist`、`assets/`、配置模板与部署文件）；推送 `v*` 标签时同时上传到 GitHub Release
+- **Docker 镜像**：自动构建并推送到 GitHub Container Registry：`ghcr.io/corecraft-io/neuvoices`（标签：分支名、`latest`、`v*` 标签、`sha-<短哈希>`；`linux/amd64`）
+- 使用 Actions 自动提供的 `GITHUB_TOKEN`（工作流已声明 `contents: write`、`packages: write`），无需额外 Secret；若需改推 Docker Hub 等其他仓库，在 workflow 中追加登录与 `images` 即可
+
+服务器拉取镜像部署（模型通过卷挂载）：
+
+```bash
+docker pull ghcr.io/corecraft-io/neuvoices:latest
+# 参照 docker-compose.yml 使用 image: ghcr.io/corecraft-io/neuvoices:latest，或在服务器上 docker login ghcr.io 后 docker pull
+```
 
 ### 方式一：tar 包 + systemd + Nginx（传统服务器）
 
@@ -180,12 +208,13 @@ sudo tar -C /opt -xzf /opt/neuvoices-*.tar.gz && sudo mv /opt/neuvoices-<version
 
 cd /opt/neuvoices
 cp .env.example .env && chmod 600 .env   # 填写 JWT 密钥与 OAuth 凭据
-vim etc/neuvoices.yaml
-#   必改：Auth.FrontendURL=https://voice.example.com
-#         Auth.CallbackBaseURL=https://voice.example.com
-#         Auth.DevLogin=false
-#         TTS.ModelDir=/opt/neutts-mini-1
-#         TTS.DataDir=/var/lib/neuvoices（或保持 ./data 并 chown）
+cp etc/neuvoices.prod.yaml etc/neuvoices.yaml   # 已预填 https://neuvoices.quantaai.top；按需修改 ModelDir/DataDir
+# 若不想使用模板，也可手动修改 etc/neuvoices.yaml：
+#   Auth.FrontendURL=https://neuvoices.quantaai.top
+#   Auth.CallbackBaseURL=https://neuvoices.quantaai.top
+#   Auth.DevLogin=false
+#   TTS.ModelDir=/opt/neutts-mini-1
+#   TTS.DataDir=/opt/neuvoices/data
 
 sudo useradd -r -s /usr/sbin/nologin neuvoices
 sudo mkdir -p /opt/neuvoices/data && sudo chown -R neuvoices:neuvoices /opt/neuvoices/data
@@ -193,10 +222,10 @@ sudo cp deploy/neuvoices.service /etc/systemd/system/
 sudo systemctl daemon-reload && sudo systemctl enable --now neuvoices
 sudo cp deploy/nginx.conf /etc/nginx/conf.d/neuvoices.conf   # 改域名与证书路径
 sudo nginx -t && sudo systemctl reload nginx
-curl -s https://voice.example.com/api/v1/health
+curl -s https://neuvoices.quantaai.top/api/v1/health
 ```
 
-OAuth 后台回调地址改为 `https://voice.example.com/api/v1/auth/{google,github}/callback`。证书可用 `certbot --nginx -d voice.example.com`。
+OAuth 后台回调地址改为 `https://neuvoices.quantaai.top/api/v1/auth/{google,github}/callback`。证书可用 `certbot --nginx -d neuvoices.quantaai.top`。
 
 ### 方式二：Docker Compose
 
@@ -217,7 +246,7 @@ make docker-up         # 等价于 docker compose up -d --build
 ```
 
 - 容器配置模板见 `etc/neuvoices.docker.yaml`（镜像内为 `/app/etc/neuvoices.yaml`），`WebDir=/app/web/dist`，`ModelDir=/models`，`DataDir=/app/data`
-- 若对外域名为 `https://voice.example.com`，在 `.env` 设置 `NEUVOICES_FRONTEND_URL=https://voice.example.com`、`NEUVOICES_CALLBACK_BASE_URL=https://voice.example.com`（默认 `http://127.0.0.1:8888` 仅适合本地验证）
+- 若对外域名为 `https://neuvoices.quantaai.top`，在 `.env` 设置 `NEUVOICES_FRONTEND_URL=https://neuvoices.quantaai.top`、`NEUVOICES_CALLBACK_BASE_URL=https://neuvoices.quantaai.top`（默认 `http://127.0.0.1:8888` 仅适合本地验证）
 - 登录库与克隆音色持久化在命名卷 `neuvoices-data`（挂载到 `/app/data`）；内置健康检查请求 `/api/v1/health`
 - 镜像包含 `bin/neuvoices` CLI，可用 `docker compose exec neuvoices /app/bin/neuvoices --help`
 
@@ -250,6 +279,10 @@ make cli        # 输出 bin/neuvoices（需先 make lib）
 # 批量：JSONL（每行 {"text","voice","language","output","seed"}，可逐条覆盖）
 ./bin/neuvoices synth --input jobs.jsonl --out-dir out/batch
 
+# 分段 JSON（旁白脚本常用）：segments/items 数组，支持 id/seg_id、text/narr、voice/speaker、language、seed；
+# 有 id 时输出 <out-dir>/<id>.wav；--skip-existing 可续跑已生成的分段
+./bin/neuvoices synth --input narration.json --out-dir out/narration --language zh --skip-existing
+
 # 列出内置与克隆音色
 ./bin/neuvoices voices            # 或 --json
 
@@ -262,9 +295,60 @@ make cli        # 输出 bin/neuvoices（需先 make lib）
   --transcript "Exactly what is said in the recording." --say "Reused voice file."
 ```
 
-- 批量默认命名：`<out-dir>/<序号4位>_<lang>_<voice>.wav`（未指定音色时为 `default`）
+- 批量默认命名：`<out-dir>/<序号4位>_<lang>_<voice>.wav`（未指定音色时为 `default`）；JSON 任务带 `id` 时命名为 `<out-dir>/<id>.wav`
 - 批量中单条失败不会中断后续任务，最终退出码 `1`；参数/模型/配置错误退出码 `2`
 - CLI 克隆音色默认保存到 `<data-dir>/voices/local/<name>.mtv` + 同名 `.json` sidecar
+
+## 本地 API 与 AI Skill
+
+### REST 合成接口（面向脚本 / AI 工具）
+
+除 Web 端使用的 Cookie 登录外，服务端新增了面向本机脚本的同步 REST 接口。在 `.env` / 环境变量中设置 `NEUVOICES_API_KEY`（对应配置 `Auth.APIKey`），请求时带 `X-API-Key: <key>` 或 `Authorization: Bearer <key>` 即可，身份映射为 `local`（可用内置音色和 `<data-dir>/voices/local/` 下由 CLI 创建的音色；也可用该 Key 调用 `/api/v1/voices` 与 `/api/v1/voices/clone`）。
+
+```bash
+NEUVOICES_JWT_SECRET=dev-insecure-secret-change-me NEUVOICES_API_KEY=sk-local \
+  ./bin/neuvoicesd -f etc/neuvoices.yaml
+
+# neuvoices 原生同步端点（请求体为 protojson；返回 audio/wav）
+curl -sS -X POST http://127.0.0.1:8888/api/v1/synthesize \
+  -H "X-API-Key: sk-local" -H "Content-Type: application/json" \
+  -d '{"text":"你好，欢迎使用本地语音服务。","language":"zh"}' -o out.wav
+
+# OpenAI 兼容端点（JSON：input/voice/language/seed/response_format；仅支持 wav）
+curl -sS -X POST http://127.0.0.1:8888/v1/audio/speech \
+  -H "Authorization: Bearer sk-local" -H "Content-Type: application/json" \
+  -d '{"model":"tts-1","input":"Hello from neuvoices.","language":"en","response_format":"wav"}' -o hello.wav
+```
+
+- 响应头：`X-Neuvoices-Sample-Rate`、`X-Neuvoices-Duration`（秒）、`X-Neuvoices-Seed`、`X-Neuvoices-Words`、`X-Neuvoices-Cut-Short`
+- 错误：`{"code","message"}`；`401 UNAUTHENTICATED`、`429 BUSY`（`Retry-After: 1`）、`400 TEXT_TOO_LONG / INVALID_ARGUMENT`、`503 ENGINE_ERROR`
+- 与 WebSocket 共用引擎队列与 600 字符上限；未配置 `Auth.APIKey` 时带 API Key 请求一律 401，仍可用登录 Cookie 调用
+
+### neuvoices-tts Skill
+
+仓库内提供 AI 工具可直接使用的 skill：[skills/neuvoices-tts/SKILL.md](skills/neuvoices-tts/SKILL.md)，定位对齐 `arktts-narration`，并扩展到多语种、克隆音色、CLI/HTTP 双引擎：
+
+```bash
+make skill-install        # 软链到 ~/.agents/skills/neuvoices-tts（也可直接复制 skills/neuvoices-tts）
+```
+
+```bash
+SKILL=~/.agents/skills/neuvoices-tts
+# 1) 分段合成（默认用 CLI，离线免服务；--cap 2 冒烟；已存在自动跳过）
+python3 $SKILL/scripts/neuvoices_narration.py synth --segments narration.json --out-dir audio/ --cap 2
+python3 $SKILL/scripts/neuvoices_narration.py synth --segments narration.json --out-dir audio/
+# 2) 语速闸（中文正常约 5.2~6.0 字/秒；<3.5 SLOW，>8.0 FAST）
+python3 $SKILL/scripts/neuvoices_narration.py check --segments narration.json --audio-dir audio/
+# 3) 异常段拆块修复（默认 ≤60 有效字一块）
+python3 $SKILL/scripts/neuvoices_narration.py fix --segments narration.json --audio-dir audio/ --auto
+# 4) 拼轨（尊重 pause_after_sec）+ 可选 -14 LUFS loudnorm（需 ffmpeg）
+python3 $SKILL/scripts/neuvoices_narration.py mix --segments narration.json --audio-dir audio/ \
+  --out narration_full.wav --loudnorm -14
+```
+
+- 分段 JSON 字段：`seg_id`/`id`、`text`/`narr`、`voice`/`speaker`、`language`、`seed`、`pause_after_sec`
+- API 模式：导出 `NEUVOICES_BASE_URL=http://127.0.0.1:8888` 与 `NEUVOICES_API_KEY=...`（或传 `--engine api --api-url ... --api-key ...`），服务常驻更省模型加载开销
+- 详细环境、坑与与 arktts 的对比见 [references/setup_and_pitfalls.md](skills/neuvoices-tts/references/setup_and_pitfalls.md)
 
 ## 测试与验证
 

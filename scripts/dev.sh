@@ -19,6 +19,14 @@ if [ ! -d web/node_modules ]; then
   (cd web && npm install)
 fi
 
+# 加载仓库根目录 .env（OAuth 凭据、API Key 等）；已存在的环境变量优先
+if [ -f "$ROOT/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  . "$ROOT/.env"
+  set +a
+fi
+
 # 本地开发默认密钥（可通过环境变量覆盖）
 export NEUVOICES_JWT_SECRET="${NEUVOICES_JWT_SECRET:-dev-insecure-secret-change-me}"
 

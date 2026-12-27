@@ -29,6 +29,16 @@ message StartSynthesis {
 
 message Cancel {}
 
+// 同步合成请求：POST /api/v1/synthesize（protojson 请求体，响应为 audio/wav 二进制）。
+// 同时提供 OpenAI 兼容端点 POST /v1/audio/speech（JSON：input/voice/language/seed/response_format）。
+// 鉴权：登录 Cookie，或配置 Auth.APIKey 后使用 X-API-Key / Authorization: Bearer（身份为 local）。
+message SynthesizeRequest {
+  string text = 1;
+  string voice = 2;     // 内置音色名或当前调用方可见的克隆音色名；空则用该语言首个内置音色
+  string language = 3;  // en/fr/de/es/pt/it/ko/zh/ja，默认 en
+  optional uint64 seed = 4;
+}
+
 message WsServerMessage {
   oneof payload {
     SessionStarted started = 1;

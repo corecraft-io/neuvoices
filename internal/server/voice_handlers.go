@@ -34,7 +34,7 @@ func (s *Server) engineUnavailableMsg() string {
 }
 
 func (s *Server) handleListVoices(w http.ResponseWriter, r *http.Request) {
-	user, ok := s.requireUser(w, r)
+	c, ok := s.requireCaller(w, r)
 	if !ok {
 		return
 	}
@@ -43,7 +43,7 @@ func (s *Server) handleListVoices(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusInternalServerError, "INTERNAL", "读取内置音色失败: "+err.Error())
 		return
 	}
-	cloned, err := s.store.ListCloned(user.ID)
+	cloned, err := s.store.ListCloned(c.OwnerID)
 	if err != nil {
 		writeError(w, http.StatusInternalServerError, "INTERNAL", "读取克隆音色失败: "+err.Error())
 		return
@@ -71,7 +71,7 @@ func (s *Server) handleListVoices(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
-	user, ok := s.requireUser(w, r)
+	c, ok := s.requireCaller(w, r)
 	if !ok {
 		return
 	}
@@ -108,7 +108,7 @@ func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusConflict, "NAME_TAKEN", fmt.Sprintf("音色名 %q 与内置音色重名，请换一个名称", name))
 		return
 	}
-	if existing, _ := s.store.GetCloned(user.ID, name); existing != nil {
+	if existing, _ := s.store.GetCloned(c.OwnerID, name); existing != nil {
 		writeError(w, http.StatusConflict, "NAME_TAKEN", fmt.Sprintf("你已有名为 %q 的音色，请换一个名称", name))
 		return
 	}
@@ -158,7 +158,7 @@ func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	outPath := s.store.AudioPath(user.ID, name)
+	outPath := s.store.AudioPath(c.OwnerID, name)
 	warnings, err := s.engine.CloneVoice(tts.CloneRequest{
 		Name:         name,
 		Transcript:   transcript,
@@ -166,7 +166,7 @@ func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
 		Samples:      samples,
 		SampleRate:   rate,
 		OutPath:      outPath,
-		RegisterName: clonedEngineKey(user.ID, name),
+		RegisterName: clonedEngineKey(c.OwnerID, name),
 	})
 	if err != nil {
 		switch {
@@ -187,7 +187,7 @@ func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
 		Name:       name,
 		Language:   language,
 		Transcript: transcript,
-		OwnerID:    user.ID,
+		OwnerID:    c.OwnerID,
 		CreatedAt:  createdAt,
 	}); err != nil {
 		writeError(w, http.StatusInternalServerError, "INTERNAL", "保存音色元数据失败: "+err.Error())
@@ -200,7 +200,7 @@ func (s *Server) handleCloneVoice(w http.ResponseWriter, r *http.Request) {
 			Language:   language,
 			Kind:       voice.KindCloned,
 			Transcript: transcript,
-			OwnerId:    user.ID,
+			OwnerId:    c.OwnerID,
 			CreatedAt:  createdAt,
 		},
 		Warnings: tts.WarningMessages(warnings),

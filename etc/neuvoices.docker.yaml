@@ -14,6 +14,7 @@ Auth:
   FrontendURL: ${NEUVOICES_FRONTEND_URL}
   CallbackBaseURL: ${NEUVOICES_CALLBACK_BASE_URL}
   DevLogin: false
+  APIKey: ${NEUVOICES_API_KEY}
   Providers:
     google:
       ClientID: ${GOOGLE_CLIENT_ID}

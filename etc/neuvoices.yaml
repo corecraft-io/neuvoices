@@ -12,6 +12,9 @@ Auth:
   CallbackBaseURL: http://127.0.0.1:8888
   # CookieSecure 留空时按 FrontendURL 是否 https 自动判断
   DevLogin: true # 仅本机（127.0.0.1）可用的本地开发登录；生产环境请关闭
+  # 本地 API Key（可选，环境变量 NEUVOICES_API_KEY）：供 CLI/脚本/AI 工具调用 REST 合成接口，
+  # 身份映射为 local（可用内置音色与 data/voices/local 下的克隆音色）
+  APIKey: ${NEUVOICES_API_KEY}
   Providers:
     google:
       ClientID: ${GOOGLE_CLIENT_ID}

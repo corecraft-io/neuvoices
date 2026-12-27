@@ -207,6 +207,77 @@ func (*Cancel) Descriptor() ([]byte, []int) {
 	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{2}
 }
 
+// 同步合成请求：POST /api/v1/synthesize（protojson 请求体，响应为 audio/wav 二进制）。
+// 同时提供 OpenAI 兼容端点 POST /v1/audio/speech（JSON：input/voice/language/seed/response_format）。
+// 鉴权：登录 Cookie，或配置 Auth.APIKey 后使用 X-API-Key / Authorization: Bearer（身份为 local）。
+type SynthesizeRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Text          string                 `protobuf:"bytes,1,opt,name=text,proto3" json:"text,omitempty"`
+	Voice         string                 `protobuf:"bytes,2,opt,name=voice,proto3" json:"voice,omitempty"`       // 内置音色名或当前调用方可见的克隆音色名；空则用该语言首个内置音色
+	Language      string                 `protobuf:"bytes,3,opt,name=language,proto3" json:"language,omitempty"` // en/fr/de/es/pt/it/ko/zh/ja，默认 en
+	Seed          *uint64                `protobuf:"varint,4,opt,name=seed,proto3,oneof" json:"seed,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SynthesizeRequest) Reset() {
+	*x = SynthesizeRequest{}
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SynthesizeRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SynthesizeRequest) ProtoMessage() {}
+
+func (x *SynthesizeRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SynthesizeRequest.ProtoReflect.Descriptor instead.
+func (*SynthesizeRequest) Descriptor() ([]byte, []int) {
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SynthesizeRequest) GetText() string {
+	if x != nil {
+		return x.Text
+	}
+	return ""
+}
+
+func (x *SynthesizeRequest) GetVoice() string {
+	if x != nil {
+		return x.Voice
+	}
+	return ""
+}
+
+func (x *SynthesizeRequest) GetLanguage() string {
+	if x != nil {
+		return x.Language
+	}
+	return ""
+}
+
+func (x *SynthesizeRequest) GetSeed() uint64 {
+	if x != nil && x.Seed != nil {
+		return *x.Seed
+	}
+	return 0
+}
+
 type WsServerMessage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Types that are valid to be assigned to Payload:
@@ -223,7 +294,7 @@ type WsServerMessage struct {
 
 func (x *WsServerMessage) Reset() {
 	*x = WsServerMessage{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[3]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -235,7 +306,7 @@ func (x *WsServerMessage) String() string {
 func (*WsServerMessage) ProtoMessage() {}
 
 func (x *WsServerMessage) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[3]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -248,7 +319,7 @@ func (x *WsServerMessage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WsServerMessage.ProtoReflect.Descriptor instead.
 func (*WsServerMessage) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{3}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *WsServerMessage) GetPayload() isWsServerMessage_Payload {
@@ -347,7 +418,7 @@ type SessionStarted struct {
 
 func (x *SessionStarted) Reset() {
 	*x = SessionStarted{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[4]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -359,7 +430,7 @@ func (x *SessionStarted) String() string {
 func (*SessionStarted) ProtoMessage() {}
 
 func (x *SessionStarted) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[4]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -372,7 +443,7 @@ func (x *SessionStarted) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SessionStarted.ProtoReflect.Descriptor instead.
 func (*SessionStarted) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{4}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SessionStarted) GetSessionId() string {
@@ -399,7 +470,7 @@ type WordTimings struct {
 
 func (x *WordTimings) Reset() {
 	*x = WordTimings{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[5]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -411,7 +482,7 @@ func (x *WordTimings) String() string {
 func (*WordTimings) ProtoMessage() {}
 
 func (x *WordTimings) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[5]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -424,7 +495,7 @@ func (x *WordTimings) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WordTimings.ProtoReflect.Descriptor instead.
 func (*WordTimings) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{5}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *WordTimings) GetWords() []*Word {
@@ -444,7 +515,7 @@ type AudioChunk struct {
 
 func (x *AudioChunk) Reset() {
 	*x = AudioChunk{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[6]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -456,7 +527,7 @@ func (x *AudioChunk) String() string {
 func (*AudioChunk) ProtoMessage() {}
 
 func (x *AudioChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[6]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -469,7 +540,7 @@ func (x *AudioChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AudioChunk.ProtoReflect.Descriptor instead.
 func (*AudioChunk) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{6}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *AudioChunk) GetPcmF32Le() []byte {
@@ -489,7 +560,7 @@ type Done struct {
 
 func (x *Done) Reset() {
 	*x = Done{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[7]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -501,7 +572,7 @@ func (x *Done) String() string {
 func (*Done) ProtoMessage() {}
 
 func (x *Done) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[7]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -514,7 +585,7 @@ func (x *Done) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Done.ProtoReflect.Descriptor instead.
 func (*Done) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{7}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *Done) GetDurationSeconds() float64 {
@@ -541,7 +612,7 @@ type Error struct {
 
 func (x *Error) Reset() {
 	*x = Error{}
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[8]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -553,7 +624,7 @@ func (x *Error) String() string {
 func (*Error) ProtoMessage() {}
 
 func (x *Error) ProtoReflect() protoreflect.Message {
-	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[8]
+	mi := &file_neuvoices_v1_synthesis_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -566,7 +637,7 @@ func (x *Error) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Error.ProtoReflect.Descriptor instead.
 func (*Error) Descriptor() ([]byte, []int) {
-	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{8}
+	return file_neuvoices_v1_synthesis_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *Error) GetCode() string {
@@ -598,7 +669,13 @@ const file_neuvoices_v1_synthesis_proto_rawDesc = "" +
 	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x17\n" +
 	"\x04seed\x18\x04 \x01(\x04H\x00R\x04seed\x88\x01\x01B\a\n" +
 	"\x05_seed\"\b\n" +
-	"\x06Cancel\"\x92\x02\n" +
+	"\x06Cancel\"{\n" +
+	"\x11SynthesizeRequest\x12\x12\n" +
+	"\x04text\x18\x01 \x01(\tR\x04text\x12\x14\n" +
+	"\x05voice\x18\x02 \x01(\tR\x05voice\x12\x1a\n" +
+	"\blanguage\x18\x03 \x01(\tR\blanguage\x12\x17\n" +
+	"\x04seed\x18\x04 \x01(\x04H\x00R\x04seed\x88\x01\x01B\a\n" +
+	"\x05_seed\"\x92\x02\n" +
 	"\x0fWsServerMessage\x128\n" +
 	"\astarted\x18\x01 \x01(\v2\x1c.neuvoices.v1.SessionStartedH\x00R\astarted\x121\n" +
 	"\x05words\x18\x02 \x01(\v2\x19.neuvoices.v1.WordTimingsH\x00R\x05words\x120\n" +
@@ -635,33 +712,34 @@ func file_neuvoices_v1_synthesis_proto_rawDescGZIP() []byte {
 	return file_neuvoices_v1_synthesis_proto_rawDescData
 }
 
-var file_neuvoices_v1_synthesis_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_neuvoices_v1_synthesis_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_neuvoices_v1_synthesis_proto_goTypes = []any{
-	(*WsClientMessage)(nil), // 0: neuvoices.v1.WsClientMessage
-	(*StartSynthesis)(nil),  // 1: neuvoices.v1.StartSynthesis
-	(*Cancel)(nil),          // 2: neuvoices.v1.Cancel
-	(*WsServerMessage)(nil), // 3: neuvoices.v1.WsServerMessage
-	(*SessionStarted)(nil),  // 4: neuvoices.v1.SessionStarted
-	(*WordTimings)(nil),     // 5: neuvoices.v1.WordTimings
-	(*AudioChunk)(nil),      // 6: neuvoices.v1.AudioChunk
-	(*Done)(nil),            // 7: neuvoices.v1.Done
-	(*Error)(nil),           // 8: neuvoices.v1.Error
-	(*Word)(nil),            // 9: neuvoices.v1.Word
+	(*WsClientMessage)(nil),   // 0: neuvoices.v1.WsClientMessage
+	(*StartSynthesis)(nil),    // 1: neuvoices.v1.StartSynthesis
+	(*Cancel)(nil),            // 2: neuvoices.v1.Cancel
+	(*SynthesizeRequest)(nil), // 3: neuvoices.v1.SynthesizeRequest
+	(*WsServerMessage)(nil),   // 4: neuvoices.v1.WsServerMessage
+	(*SessionStarted)(nil),    // 5: neuvoices.v1.SessionStarted
+	(*WordTimings)(nil),       // 6: neuvoices.v1.WordTimings
+	(*AudioChunk)(nil),        // 7: neuvoices.v1.AudioChunk
+	(*Done)(nil),              // 8: neuvoices.v1.Done
+	(*Error)(nil),             // 9: neuvoices.v1.Error
+	(*Word)(nil),              // 10: neuvoices.v1.Word
 }
 var file_neuvoices_v1_synthesis_proto_depIdxs = []int32{
-	1, // 0: neuvoices.v1.WsClientMessage.start:type_name -> neuvoices.v1.StartSynthesis
-	2, // 1: neuvoices.v1.WsClientMessage.cancel:type_name -> neuvoices.v1.Cancel
-	4, // 2: neuvoices.v1.WsServerMessage.started:type_name -> neuvoices.v1.SessionStarted
-	5, // 3: neuvoices.v1.WsServerMessage.words:type_name -> neuvoices.v1.WordTimings
-	6, // 4: neuvoices.v1.WsServerMessage.audio:type_name -> neuvoices.v1.AudioChunk
-	7, // 5: neuvoices.v1.WsServerMessage.done:type_name -> neuvoices.v1.Done
-	8, // 6: neuvoices.v1.WsServerMessage.error:type_name -> neuvoices.v1.Error
-	9, // 7: neuvoices.v1.WordTimings.words:type_name -> neuvoices.v1.Word
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	1,  // 0: neuvoices.v1.WsClientMessage.start:type_name -> neuvoices.v1.StartSynthesis
+	2,  // 1: neuvoices.v1.WsClientMessage.cancel:type_name -> neuvoices.v1.Cancel
+	5,  // 2: neuvoices.v1.WsServerMessage.started:type_name -> neuvoices.v1.SessionStarted
+	6,  // 3: neuvoices.v1.WsServerMessage.words:type_name -> neuvoices.v1.WordTimings
+	7,  // 4: neuvoices.v1.WsServerMessage.audio:type_name -> neuvoices.v1.AudioChunk
+	8,  // 5: neuvoices.v1.WsServerMessage.done:type_name -> neuvoices.v1.Done
+	9,  // 6: neuvoices.v1.WsServerMessage.error:type_name -> neuvoices.v1.Error
+	10, // 7: neuvoices.v1.WordTimings.words:type_name -> neuvoices.v1.Word
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_neuvoices_v1_synthesis_proto_init() }
@@ -675,7 +753,8 @@ func file_neuvoices_v1_synthesis_proto_init() {
 		(*WsClientMessage_Cancel)(nil),
 	}
 	file_neuvoices_v1_synthesis_proto_msgTypes[1].OneofWrappers = []any{}
-	file_neuvoices_v1_synthesis_proto_msgTypes[3].OneofWrappers = []any{
+	file_neuvoices_v1_synthesis_proto_msgTypes[3].OneofWrappers = []any{}
+	file_neuvoices_v1_synthesis_proto_msgTypes[4].OneofWrappers = []any{
 		(*WsServerMessage_Started)(nil),
 		(*WsServerMessage_Words)(nil),
 		(*WsServerMessage_Audio)(nil),
@@ -688,7 +767,7 @@ func file_neuvoices_v1_synthesis_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_neuvoices_v1_synthesis_proto_rawDesc), len(file_neuvoices_v1_synthesis_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -29,6 +29,20 @@ export interface StartSynthesis {
 export interface Cancel {
 }
 
+/**
+ * 同步合成请求：POST /api/v1/synthesize（protojson 请求体，响应为 audio/wav 二进制）。
+ * 同时提供 OpenAI 兼容端点 POST /v1/audio/speech（JSON：input/voice/language/seed/response_format）。
+ * 鉴权：登录 Cookie，或配置 Auth.APIKey 后使用 X-API-Key / Authorization: Bearer（身份为 local）。
+ */
+export interface SynthesizeRequest {
+  text: string;
+  /** 内置音色名或当前调用方可见的克隆音色名；空则用该语言首个内置音色 */
+  voice: string;
+  /** en/fr/de/es/pt/it/ko/zh/ja，默认 en */
+  language: string;
+  seed?: string | undefined;
+}
+
 export interface WsServerMessage {
   started?: SessionStarted | undefined;
   words?: WordTimings | undefined;
@@ -319,6 +333,123 @@ export const Cancel: MessageFns<Cancel> = {
   },
   fromPartial<I extends Exact<DeepPartial<Cancel>, I>>(_: I): Cancel {
     const message = createBaseCancel();
+    return message;
+  },
+};
+
+function createBaseSynthesizeRequest(): SynthesizeRequest {
+  return { text: "", voice: "", language: "", seed: undefined };
+}
+
+export const SynthesizeRequest: MessageFns<SynthesizeRequest> = {
+  encode(message: SynthesizeRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.text !== "") {
+      writer.uint32(10).string(message.text);
+    }
+    if (message.voice !== "") {
+      writer.uint32(18).string(message.voice);
+    }
+    if (message.language !== "") {
+      writer.uint32(26).string(message.language);
+    }
+    if (message.seed !== undefined) {
+      writer.uint32(32).uint64(message.seed);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SynthesizeRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSynthesizeRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.text = reader.string();
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.voice = reader.string();
+            continue;
+          }
+          case 3: {
+            if (tag !== 26) {
+              break;
+            }
+
+            message.language = reader.string();
+            continue;
+          }
+          case 4: {
+            if (tag !== 32) {
+              break;
+            }
+
+            message.seed = reader.uint64().toString();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SynthesizeRequest {
+    return {
+      text: isSet(object.text) ? globalThis.String(object.text) : "",
+      voice: isSet(object.voice) ? globalThis.String(object.voice) : "",
+      language: isSet(object.language) ? globalThis.String(object.language) : "",
+      seed: isSet(object.seed) ? globalThis.String(object.seed) : undefined,
+    };
+  },
+
+  toJSON(message: SynthesizeRequest): unknown {
+    const obj: any = {};
+    if (message.text !== "") {
+      obj.text = message.text;
+    }
+    if (message.voice !== "") {
+      obj.voice = message.voice;
+    }
+    if (message.language !== "") {
+      obj.language = message.language;
+    }
+    if (message.seed !== undefined) {
+      obj.seed = message.seed;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SynthesizeRequest>, I>>(base?: I): SynthesizeRequest {
+    return SynthesizeRequest.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SynthesizeRequest>, I>>(object: I): SynthesizeRequest {
+    const message = createBaseSynthesizeRequest();
+    message.text = object.text ?? "";
+    message.voice = object.voice ?? "";
+    message.language = object.language ?? "";
+    message.seed = object.seed ?? undefined;
     return message;
   },
 };

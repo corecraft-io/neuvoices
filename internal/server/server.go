@@ -132,6 +132,9 @@ func (s *Server) registerRoutes(srv *rest.Server) {
 		{Method: http.MethodGet, Path: "/api/v1/auth/providers", Handler: s.handleAuthInfo},
 		{Method: http.MethodGet, Path: "/api/v1/voices", Handler: s.handleListVoices},
 		{Method: http.MethodPost, Path: "/api/v1/voices/clone", Handler: s.handleCloneVoice},
+		{Method: http.MethodPost, Path: "/api/v1/synthesize", Handler: s.handleSynthesize},
+		// OpenAI 兼容端点（AI 工具/OpenAI SDK 可直接调用，仅支持 wav）
+		{Method: http.MethodPost, Path: "/v1/audio/speech", Handler: s.handleOpenAISpeech},
 	}
 	for _, route := range plain {
 		srv.AddRoute(route)
@@ -159,12 +162,13 @@ func (s *Server) staticOptions() []rest.RunOption {
 	}
 	return []rest.RunOption{
 		rest.WithFileServer("/", http.Dir(dir)),
-		rest.WithNotFoundHandler(spaFallback(indexHTML)),
+		rest.WithNotFoundHandler(spaFallback(indexHTML, dir)),
 	}
 }
 
-// spaFallback 处理未命中静态文件与 API 路由的请求：/api 返回 JSON 404，其余 GET/HEAD 回退到 index.html。
-func spaFallback(indexHTML []byte) http.Handler {
+// spaFallback 处理未命中静态文件与 API 路由的请求：/api 返回 JSON 404；
+// /privacy、/terms 优先返回对应的静态 HTML（privacy.html / terms.html）；其余 GET/HEAD 回退到 index.html。
+func spaFallback(indexHTML []byte, dir string) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/api" || strings.HasPrefix(r.URL.Path, "/api/") {
 			writeError(w, http.StatusNotFound, "NOT_FOUND", "接口不存在")
@@ -173,6 +177,18 @@ func spaFallback(indexHTML []byte) http.Handler {
 		if r.Method != http.MethodGet && r.Method != http.MethodHead {
 			writeError(w, http.StatusNotFound, "NOT_FOUND", "资源不存在")
 			return
+		}
+		if trimmed := strings.TrimSuffix(r.URL.Path, "/"); trimmed == "/privacy" || trimmed == "/terms" {
+			if data, err := os.ReadFile(filepath.Join(dir, strings.TrimPrefix(trimmed, "/")+".html")); err == nil {
+				w.Header().Set("Content-Type", "text/html; charset=utf-8")
+				w.Header().Set("Cache-Control", "no-cache")
+				w.Header().Set("Content-Length", strconv.Itoa(len(data)))
+				w.WriteHeader(http.StatusOK)
+				if r.Method != http.MethodHead {
+					_, _ = w.Write(data)
+				}
+				return
+			}
 		}
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-cache")

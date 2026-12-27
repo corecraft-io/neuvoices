@@ -1,9 +1,10 @@
 # 使用说明：
 #   1. 把模型文件放到 ./models（三个 .gguf + japanese/ + config.json，约 225MB）
 #   2. cp .env.example .env，填写 NEUVOICES_JWT_SECRET 及 OAuth 凭据；
-#      若对外域名为 https://voice.example.com，需设置：
-#        NEUVOICES_FRONTEND_URL=https://voice.example.com
-#        NEUVOICES_CALLBACK_BASE_URL=https://voice.example.com
+#      线上域名为 https://neuvoices.quantaai.top，.env.example 已默认写好：
+#        NEUVOICES_FRONTEND_URL=https://neuvoices.quantaai.top
+#        NEUVOICES_CALLBACK_BASE_URL=https://neuvoices.quantaai.top
+#      本地验证可改为 http://127.0.0.1:8888
 #   3. docker compose up -d --build
 #   4. 前置 Nginx/Caddy 负责 TLS（参考 deploy/nginx.conf，反代到 127.0.0.1:8888）
 services:
@@ -22,6 +23,7 @@ services:
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
       GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      NEUVOICES_API_KEY: ${NEUVOICES_API_KEY:-}
     ports:
       - "127.0.0.1:8888:8888"
     volumes:

@@ -71,6 +71,7 @@ func newTestEnv(t *testing.T) *testEnv {
 			FrontendURL:     "http://localhost:5173",
 			CallbackBaseURL: fmt.Sprintf("http://127.0.0.1:%d", port),
 			DevLogin:        true,
+			APIKey:          testAPIKey,
 		},
 		TTS: config.TTSConfig{
 			ModelDir:        filepath.Join(filepath.Dir(root), "neutts-mini-1"),

@@ -1,5 +1,8 @@
+import { defineComponent } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+
+const LegalRedirect = defineComponent({ render: () => null })
 
 const router = createRouter({
   history: createWebHistory(),
@@ -14,6 +17,27 @@ const router = createRouter({
       path: '/auth/callback',
       name: 'auth-callback',
       component: () => import('../views/AuthCallbackView.vue'),
+      meta: { public: true },
+    },
+    // 法律页面为独立静态页（web/public/privacy.html、terms.html）；干净 URL 在开发服务器下跳转过去
+    {
+      path: '/privacy',
+      name: 'privacy',
+      component: LegalRedirect,
+      beforeEnter: () => {
+        window.location.replace('/privacy.html')
+        return false
+      },
+      meta: { public: true },
+    },
+    {
+      path: '/terms',
+      name: 'terms',
+      component: LegalRedirect,
+      beforeEnter: () => {
+        window.location.replace('/terms.html')
+        return false
+      },
       meta: { public: true },
     },
     {

@@ -2,7 +2,7 @@ SHELL := /bin/bash
 ROOT := $(shell pwd)
 export PATH := $(HOME)/go/bin:$(PATH)
 
-.PHONY: all lib proto server cli web-install web-build dev test vet smoke-cli package docker-up docker-down clean
+.PHONY: all lib proto server cli web-install web-build dev test vet smoke-cli package docker-up docker-down skill-install clean
 
 all: lib proto server cli web-build
 
@@ -51,6 +51,10 @@ docker-up:
 
 docker-down:
 	docker compose down
+
+## 安装 neuvoices-tts skill 到 ~/.agents/skills（软链到仓库 skills/neuvoices-tts）
+skill-install:
+	./scripts/install_skill.sh
 
 clean:
 	rm -rf bin web/dist data dist
