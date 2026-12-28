@@ -34,3 +34,8 @@ message HealthResponse {
   bool engine_ready = 2;
   string version = 3;
 }
+
+// SiteStatsResponse 是站点访问统计。
+message SiteStatsResponse {
+  int64 page_views = 1; // 累计页面访问次数（PV）
+}

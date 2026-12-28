@@ -1,6 +1,7 @@
 import { defineComponent } from 'vue'
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { trackPageVisit } from '../stores/stats'
 
 const LegalRedirect = defineComponent({ render: () => null })
 
@@ -67,6 +68,14 @@ router.beforeEach(async (to) => {
     return { path: '/studio' }
   }
   return true
+})
+
+// 每次进入实际页面计一次访问；法律静态页由 /site-stats.js 自行计数，登录回调不计数
+router.afterEach((to) => {
+  if (to.name === 'privacy' || to.name === 'terms' || to.name === 'auth-callback') {
+    return
+  }
+  void trackPageVisit()
 })
 
 export default router

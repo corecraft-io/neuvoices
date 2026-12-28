@@ -1,5 +1,5 @@
 import { AuthInfoResponse } from '../gen/neuvoices/v1/auth'
-import { HealthResponse, User } from '../gen/neuvoices/v1/common'
+import { HealthResponse, SiteStatsResponse, User } from '../gen/neuvoices/v1/common'
 import { CloneVoiceRequest, CloneVoiceResponse, ListVoicesResponse } from '../gen/neuvoices/v1/voice'
 
 export class ApiError extends Error {
@@ -48,6 +48,8 @@ export interface AuthInfo {
 
 export const api = {
   health: () => request<unknown>('GET', '/api/v1/health').then((d) => HealthResponse.fromJSON(d)),
+  stats: () => request<unknown>('GET', '/api/v1/stats').then((d) => SiteStatsResponse.fromJSON(d)),
+  visitPage: () => request<unknown>('POST', '/api/v1/stats/visit').then((d) => SiteStatsResponse.fromJSON(d)),
   me: () => request<unknown>('GET', '/api/v1/auth/me').then((d) => User.fromJSON(d)),
   logout: () => request<unknown>('POST', '/api/v1/auth/logout'),
   authInfo: () => request<unknown>('GET', '/api/v1/auth/providers').then((d) => AuthInfoResponse.fromJSON(d)) as Promise<AuthInfo>,

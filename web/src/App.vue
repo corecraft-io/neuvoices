@@ -8,6 +8,7 @@ import {
   zhCN,
   type GlobalThemeOverrides,
 } from 'naive-ui'
+import AppFooter from './components/AppFooter.vue'
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
@@ -54,7 +55,10 @@ const themeOverrides: GlobalThemeOverrides = {
   <n-config-provider :theme="darkTheme" :locale="zhCN" :date-locale="dateZhCN" :theme-overrides="themeOverrides">
     <n-message-provider placement="top">
       <n-dialog-provider>
-        <router-view />
+        <div class="app-shell">
+          <router-view />
+          <AppFooter />
+        </div>
       </n-dialog-provider>
     </n-message-provider>
   </n-config-provider>

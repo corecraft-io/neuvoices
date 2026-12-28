@@ -862,6 +862,62 @@ a {
   text-align: center;
 }
 
+/* ---------- 全局页脚 / 访问统计 ---------- */
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-shell > .page,
+.app-shell > .login-wrap,
+.app-shell > .callback-wrap {
+  flex: 1 0 auto;
+}
+
+.app-shell > .page {
+  min-height: 0;
+}
+
+.site-footer {
+  border-top: 1px solid var(--nv-border);
+  background: rgba(11, 13, 20, 0.5);
+  color: var(--nv-muted);
+  font-size: 12px;
+}
+
+.site-footer-inner {
+  min-height: 44px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 18px;
+  flex-wrap: wrap;
+}
+
+.site-footer-stats strong {
+  color: var(--nv-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.site-footer-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.site-footer a {
+  color: var(--nv-muted);
+}
+
+.site-footer a:hover {
+  color: var(--nv-text);
+}
+
 @media (max-width: 1024px) {
   .login-grid,
   .studio-grid,

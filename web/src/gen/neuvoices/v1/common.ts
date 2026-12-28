@@ -44,6 +44,12 @@ export interface HealthResponse {
   version: string;
 }
 
+/** SiteStatsResponse 是站点访问统计。 */
+export interface SiteStatsResponse {
+  /** 累计页面访问次数（PV） */
+  pageViews: string;
+}
+
 function createBaseUser(): User {
   return { id: "", email: "", name: "", avatarUrl: "" };
 }
@@ -524,6 +530,79 @@ export const HealthResponse: MessageFns<HealthResponse> = {
     message.ok = object.ok ?? false;
     message.engineReady = object.engineReady ?? false;
     message.version = object.version ?? "";
+    return message;
+  },
+};
+
+function createBaseSiteStatsResponse(): SiteStatsResponse {
+  return { pageViews: "0" };
+}
+
+export const SiteStatsResponse: MessageFns<SiteStatsResponse> = {
+  encode(message: SiteStatsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.pageViews !== "0") {
+      writer.uint32(8).int64(message.pageViews);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): SiteStatsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseSiteStatsResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.pageViews = reader.int64().toString();
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): SiteStatsResponse {
+    return {
+      pageViews: isSet(object.pageViews)
+        ? globalThis.String(object.pageViews)
+        : isSet(object.page_views)
+        ? globalThis.String(object.page_views)
+        : "0",
+    };
+  },
+
+  toJSON(message: SiteStatsResponse): unknown {
+    const obj: any = {};
+    if (message.pageViews !== "0") {
+      obj.pageViews = message.pageViews;
+    }
+    return obj;
+  },
+
+  create<I extends Exact<DeepPartial<SiteStatsResponse>, I>>(base?: I): SiteStatsResponse {
+    return SiteStatsResponse.fromPartial(base ?? ({} as any));
+  },
+  fromPartial<I extends Exact<DeepPartial<SiteStatsResponse>, I>>(object: I): SiteStatsResponse {
+    const message = createBaseSiteStatsResponse();
+    message.pageViews = object.pageViews ?? "0";
     return message;
   },
 };

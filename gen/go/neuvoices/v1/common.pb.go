@@ -296,6 +296,51 @@ func (x *HealthResponse) GetVersion() string {
 	return ""
 }
 
+// SiteStatsResponse 是站点访问统计。
+type SiteStatsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageViews     int64                  `protobuf:"varint,1,opt,name=page_views,json=pageViews,proto3" json:"page_views,omitempty"` // 累计页面访问次数（PV）
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SiteStatsResponse) Reset() {
+	*x = SiteStatsResponse{}
+	mi := &file_neuvoices_v1_common_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SiteStatsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SiteStatsResponse) ProtoMessage() {}
+
+func (x *SiteStatsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_neuvoices_v1_common_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SiteStatsResponse.ProtoReflect.Descriptor instead.
+func (*SiteStatsResponse) Descriptor() ([]byte, []int) {
+	return file_neuvoices_v1_common_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SiteStatsResponse) GetPageViews() int64 {
+	if x != nil {
+		return x.PageViews
+	}
+	return 0
+}
+
 var File_neuvoices_v1_common_proto protoreflect.FileDescriptor
 
 const file_neuvoices_v1_common_proto_rawDesc = "" +
@@ -324,7 +369,10 @@ const file_neuvoices_v1_common_proto_rawDesc = "" +
 	"\x0eHealthResponse\x12\x0e\n" +
 	"\x02ok\x18\x01 \x01(\bR\x02ok\x12!\n" +
 	"\fengine_ready\x18\x02 \x01(\bR\vengineReady\x12\x18\n" +
-	"\aversion\x18\x03 \x01(\tR\aversionBCZAgithub.com/corecraft-io/neuvoices/gen/go/neuvoices/v1;neuvoicesv1b\x06proto3"
+	"\aversion\x18\x03 \x01(\tR\aversion\"2\n" +
+	"\x11SiteStatsResponse\x12\x1d\n" +
+	"\n" +
+	"page_views\x18\x01 \x01(\x03R\tpageViewsBCZAgithub.com/corecraft-io/neuvoices/gen/go/neuvoices/v1;neuvoicesv1b\x06proto3"
 
 var (
 	file_neuvoices_v1_common_proto_rawDescOnce sync.Once
@@ -338,12 +386,13 @@ func file_neuvoices_v1_common_proto_rawDescGZIP() []byte {
 	return file_neuvoices_v1_common_proto_rawDescData
 }
 
-var file_neuvoices_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_neuvoices_v1_common_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_neuvoices_v1_common_proto_goTypes = []any{
-	(*User)(nil),           // 0: neuvoices.v1.User
-	(*Voice)(nil),          // 1: neuvoices.v1.Voice
-	(*Word)(nil),           // 2: neuvoices.v1.Word
-	(*HealthResponse)(nil), // 3: neuvoices.v1.HealthResponse
+	(*User)(nil),              // 0: neuvoices.v1.User
+	(*Voice)(nil),             // 1: neuvoices.v1.Voice
+	(*Word)(nil),              // 2: neuvoices.v1.Word
+	(*HealthResponse)(nil),    // 3: neuvoices.v1.HealthResponse
+	(*SiteStatsResponse)(nil), // 4: neuvoices.v1.SiteStatsResponse
 }
 var file_neuvoices_v1_common_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -364,7 +413,7 @@ func file_neuvoices_v1_common_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_neuvoices_v1_common_proto_rawDesc), len(file_neuvoices_v1_common_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

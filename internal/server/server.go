@@ -19,6 +19,7 @@ import (
 	"github.com/corecraft-io/neuvoices/internal/auth"
 	"github.com/corecraft-io/neuvoices/internal/config"
 	"github.com/corecraft-io/neuvoices/internal/ratelimit"
+	"github.com/corecraft-io/neuvoices/internal/stats"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 	"github.com/corecraft-io/neuvoices/internal/voice"
 )
@@ -32,6 +33,7 @@ type Server struct {
 	engineErr error
 	store     *voice.Store
 	users     *auth.Store
+	stats     *stats.Store
 	tokens    *auth.Manager
 	providers *auth.Registry
 	queue     *synthQueue
@@ -42,15 +44,22 @@ type Server struct {
 
 // New 装配依赖并注册路由；模型打开失败不会中断启动（health 会报告 engineReady=false）。
 func New(cfg *config.Config) (*Server, error) {
-	users, err := auth.OpenStore(filepath.Join(cfg.TTS.DataDir, "neuvoices.db"))
+	dbPath := filepath.Join(cfg.TTS.DataDir, "neuvoices.db")
+	users, err := auth.OpenStore(dbPath)
 	if err != nil {
 		return nil, fmt.Errorf("打开 SQLite 失败: %w", err)
+	}
+	statsStore, err := stats.OpenStore(dbPath)
+	if err != nil {
+		_ = users.Close()
+		return nil, fmt.Errorf("打开统计存储失败: %w", err)
 	}
 
 	s := &Server{
 		cfg:       cfg,
 		store:     voice.NewStore(cfg.TTS.VoicesDir, cfg.TTS.DataDir),
 		users:     users,
+		stats:     statsStore,
 		tokens:    auth.NewManager(cfg.Auth),
 		providers: auth.NewRegistry(cfg.Auth),
 		queue:     newSynthQueue(cfg.TTS.QueueSize),
@@ -118,6 +127,7 @@ func New(cfg *config.Config) (*Server, error) {
 	srv, err := rest.NewServer(rc, s.staticOptions()...)
 	if err != nil {
 		users.Close()
+		_ = statsStore.Close()
 		if eng != nil {
 			eng.Close()
 		}
@@ -131,6 +141,8 @@ func New(cfg *config.Config) (*Server, error) {
 func (s *Server) registerRoutes(srv *rest.Server) {
 	plain := []rest.Route{
 		{Method: http.MethodGet, Path: "/api/v1/health", Handler: s.handleHealth},
+		{Method: http.MethodGet, Path: "/api/v1/stats", Handler: s.handleStats},
+		{Method: http.MethodPost, Path: "/api/v1/stats/visit", Handler: s.handleVisit},
 		{Method: http.MethodGet, Path: "/api/v1/auth/:provider/login", Handler: s.handleLogin},
 		{Method: http.MethodGet, Path: "/api/v1/auth/:provider/callback", Handler: s.handleCallback},
 		{Method: http.MethodGet, Path: "/api/v1/auth/me", Handler: s.handleMe},
@@ -230,5 +242,8 @@ func (s *Server) Close() {
 	}
 	if s.users != nil {
 		_ = s.users.Close()
+	}
+	if s.stats != nil {
+		_ = s.stats.Close()
 	}
 }
