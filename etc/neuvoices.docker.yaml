@@ -35,3 +35,9 @@ TTS:
   # 发音替换词典（原文 → 读法）；可用环境变量 NEUVOICES_PRONUNCIATIONS（JSON 对象）追加/覆盖
   Pronunciations:
     "A股": "诶股"
+
+# 合成接口按用户（Cookie 用户 / API Key）限流；两项都为 0 时关闭
+RateLimit:
+  RequestsPerMinute: 60
+  Burst: 10
+  MaxConcurrentPerUser: 2

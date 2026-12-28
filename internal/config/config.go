@@ -14,13 +14,22 @@ import (
 
 // Config 是服务完整配置。
 type Config struct {
-	Name     string     `yaml:"Name"`
-	Host     string     `yaml:"Host"`
-	Port     int        `yaml:"Port"`
-	LogLevel string     `yaml:"LogLevel"`
-	WebDir   string     `yaml:"WebDir"` // 前端构建产物目录（含 index.html）；为空或不存在时不托管静态文件
-	Auth     AuthConfig `yaml:"Auth"`
-	TTS      TTSConfig  `yaml:"TTS"`
+	Name      string          `yaml:"Name"`
+	Host      string          `yaml:"Host"`
+	Port      int             `yaml:"Port"`
+	LogLevel  string          `yaml:"LogLevel"`
+	WebDir    string          `yaml:"WebDir"` // 前端构建产物目录（含 index.html）；为空或不存在时不托管静态文件
+	Auth      AuthConfig      `yaml:"Auth"`
+	TTS       TTSConfig       `yaml:"TTS"`
+	RateLimit RateLimitConfig `yaml:"RateLimit"`
+}
+
+// RateLimitConfig 是合成接口按用户（Cookie 用户或 API Key）维度的限流参数。
+// 两项都为 0 时不限制。
+type RateLimitConfig struct {
+	RequestsPerMinute    int `yaml:"RequestsPerMinute"`    // 每用户每分钟最多合成请求数
+	Burst                int `yaml:"Burst"`                // 瞬时突发上限；<=0 时默认等于 RequestsPerMinute
+	MaxConcurrentPerUser int `yaml:"MaxConcurrentPerUser"` // 每用户同时执行/排队的合成任务上限；0 不限制
 }
 
 type AuthConfig struct {
@@ -178,6 +187,9 @@ func (c *Config) applyDefaults() {
 	if c.TTS.QueueSize == 0 {
 		c.TTS.QueueSize = 4
 	}
+	if c.RateLimit.RequestsPerMinute > 0 && c.RateLimit.Burst <= 0 {
+		c.RateLimit.Burst = c.RateLimit.RequestsPerMinute
+	}
 }
 
 // Validate 校验必填项。
@@ -190,6 +202,15 @@ func (c *Config) Validate() error {
 	}
 	if err := pronounce.Validate(c.TTS.Pronunciations); err != nil {
 		return fmt.Errorf("TTS.Pronunciations 无效: %w", err)
+	}
+	if c.RateLimit.RequestsPerMinute < 0 {
+		return fmt.Errorf("RateLimit.RequestsPerMinute 不能为负数")
+	}
+	if c.RateLimit.Burst < 0 {
+		return fmt.Errorf("RateLimit.Burst 不能为负数")
+	}
+	if c.RateLimit.MaxConcurrentPerUser < 0 {
+		return fmt.Errorf("RateLimit.MaxConcurrentPerUser 不能为负数")
 	}
 	return nil
 }

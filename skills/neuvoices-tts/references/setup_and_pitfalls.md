@@ -27,7 +27,7 @@
   - `POST /v1/audio/speech`：body `{"model":"tts-1","input","voice","language","response_format":"wav"}`（`response_format` 仅支持 wav）
   - `GET /api/v1/voices`、`POST /api/v1/voices/clone`：同样接受 API Key（owner `local`）
   - 响应头：`X-Neuvoices-Sample-Rate=24000`、`X-Neuvoices-Duration`、`X-Neuvoices-Seed`、`X-Neuvoices-Words`、`X-Neuvoices-Cut-Short`
-  - 错误 JSON：`{"code","message"}`；`401 UNAUTHENTICATED`、`429 BUSY`（1 秒后重试）、`400 INVALID_ARGUMENT/TEXT_TOO_LONG`、`503 ENGINE_ERROR`
+  - 错误 JSON：`{"code","message"}`；`401 UNAUTHENTICATED`、`429 BUSY`（1 秒后重试）、`429 RATE_LIMITED`（按 `Retry-After` 等待）、`429 TOO_MANY_CONCURRENT`、`400 INVALID_ARGUMENT/TEXT_TOO_LONG`、`503 ENGINE_ERROR`
 - 鉴权配置：`etc/neuvoices.yaml` 的 `Auth.APIKey: ${NEUVOICES_API_KEY}`；为空时 API Key 请求一律 401。`NEUVOICES_API_KEY` 必须与服务端环境变量一致。
 
 ## 安装 skill 与路径解析

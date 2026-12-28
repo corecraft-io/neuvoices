@@ -36,3 +36,9 @@ TTS:
   # 也可用环境变量 NEUVOICES_PRONUNCIATIONS 传入 JSON 对象追加/覆盖，如 {"A股":"诶股"}
   Pronunciations:
     "A股": "诶股"
+
+# 合成接口按用户（Cookie 用户 / API Key）限流；RequestsPerMinute 与 MaxConcurrentPerUser 均为 0 时关闭
+RateLimit:
+  RequestsPerMinute: 60    # 每个用户平均每分钟最多合成请求数
+  Burst: 10                # 瞬时突发上限（令牌桶容量）
+  MaxConcurrentPerUser: 2  # 每个用户同时排队/执行的合成任务上限；0 不限制

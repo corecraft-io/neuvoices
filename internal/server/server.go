@@ -18,6 +18,7 @@ import (
 
 	"github.com/corecraft-io/neuvoices/internal/auth"
 	"github.com/corecraft-io/neuvoices/internal/config"
+	"github.com/corecraft-io/neuvoices/internal/ratelimit"
 	"github.com/corecraft-io/neuvoices/internal/tts"
 	"github.com/corecraft-io/neuvoices/internal/voice"
 )
@@ -34,6 +35,7 @@ type Server struct {
 	tokens    *auth.Manager
 	providers *auth.Registry
 	queue     *synthQueue
+	limiter   *ratelimit.Limiter
 	upgrader  websocket.Upgrader
 	httpSrv   *rest.Server
 }
@@ -52,6 +54,11 @@ func New(cfg *config.Config) (*Server, error) {
 		tokens:    auth.NewManager(cfg.Auth),
 		providers: auth.NewRegistry(cfg.Auth),
 		queue:     newSynthQueue(cfg.TTS.QueueSize),
+		limiter: ratelimit.New(ratelimit.Config{
+			RequestsPerMinute:    cfg.RateLimit.RequestsPerMinute,
+			Burst:                cfg.RateLimit.Burst,
+			MaxConcurrentPerUser: cfg.RateLimit.MaxConcurrentPerUser,
+		}),
 	}
 
 	eng, err := tts.Open(tts.Config{
@@ -132,9 +139,9 @@ func (s *Server) registerRoutes(srv *rest.Server) {
 		{Method: http.MethodGet, Path: "/api/v1/auth/providers", Handler: s.handleAuthInfo},
 		{Method: http.MethodGet, Path: "/api/v1/voices", Handler: s.handleListVoices},
 		{Method: http.MethodPost, Path: "/api/v1/voices/clone", Handler: s.handleCloneVoice},
-		{Method: http.MethodPost, Path: "/api/v1/synthesize", Handler: s.handleSynthesize},
+		{Method: http.MethodPost, Path: "/api/v1/synthesize", Handler: s.rateLimitMiddleware(s.handleSynthesize)},
 		// OpenAI 兼容端点（AI 工具/OpenAI SDK 可直接调用，仅支持 wav）
-		{Method: http.MethodPost, Path: "/v1/audio/speech", Handler: s.handleOpenAISpeech},
+		{Method: http.MethodPost, Path: "/v1/audio/speech", Handler: s.rateLimitMiddleware(s.handleOpenAISpeech)},
 	}
 	for _, route := range plain {
 		srv.AddRoute(route)

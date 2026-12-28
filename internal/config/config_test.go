@@ -100,6 +100,35 @@ func TestLoadInvalidPronunciations(t *testing.T) {
 	}
 }
 
+func TestLoadRateLimit(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "c.yaml")
+	content := `
+Auth:
+  JwtSecret: s
+RateLimit:
+  RequestsPerMinute: 30
+  MaxConcurrentPerUser: 2
+`
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := Load(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.RateLimit.RequestsPerMinute != 30 || cfg.RateLimit.Burst != 30 || cfg.RateLimit.MaxConcurrentPerUser != 2 {
+		t.Fatalf("rate limit=%+v, want Burst defaulted to RequestsPerMinute", cfg.RateLimit)
+	}
+
+	bad := filepath.Join(t.TempDir(), "bad.yaml")
+	if err := os.WriteFile(bad, []byte("Auth:\n  JwtSecret: s\nRateLimit:\n  RequestsPerMinute: -1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := Load(bad); err == nil {
+		t.Fatal("negative RequestsPerMinute should fail validation")
+	}
+}
+
 func TestLoadRequiresJwtSecret(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "c.yaml")
 	if err := os.WriteFile(path, []byte("Name: x\n"), 0o644); err != nil {

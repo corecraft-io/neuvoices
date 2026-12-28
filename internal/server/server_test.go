@@ -35,6 +35,11 @@ type testEnv struct {
 
 func newTestEnv(t *testing.T) *testEnv {
 	t.Helper()
+	return newTestEnvWithConfig(t, nil)
+}
+
+func newTestEnvWithConfig(t *testing.T, configure func(*config.Config)) *testEnv {
+	t.Helper()
 	logx.Disable()
 
 	root, err := filepath.Abs(filepath.Join("..", ".."))
@@ -83,6 +88,9 @@ func newTestEnv(t *testing.T) *testEnv {
 			MaxTextChars:    600,
 			QueueSize:       4,
 		},
+	}
+	if configure != nil {
+		configure(cfg)
 	}
 
 	srv, err := New(cfg)

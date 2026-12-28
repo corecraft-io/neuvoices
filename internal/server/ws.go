@@ -193,6 +193,13 @@ func (s *Server) handleWS(w http.ResponseWriter, r *http.Request) {
 }
 
 func (s *Server) runSynthesis(ctx context.Context, sess *wsSession, user *auth.User, start *pb.StartSynthesis) {
+	release, rateRej := s.acquireSynthesis(caller{UserID: user.ID, OwnerID: user.ID})
+	if rateRej != nil {
+		sess.sendError(rateRej.code, rateRej.message)
+		return
+	}
+	defer release()
+
 	text := strings.TrimSpace(start.Text)
 	if text == "" {
 		sess.sendError("INVALID_ARGUMENT", "文本不能为空")

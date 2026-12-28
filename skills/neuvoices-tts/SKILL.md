@@ -153,7 +153,7 @@ curl -sS -X POST http://127.0.0.1:8888/v1/audio/speech \
   -d '{"model":"tts-1","input":"Hello from neuvoices.","language":"en","response_format":"wav"}' -o hello.wav
 ```
 
-Response headers: `X-Neuvoices-Sample-Rate`, `X-Neuvoices-Duration` (seconds), `X-Neuvoices-Seed`, `X-Neuvoices-Words`, `X-Neuvoices-Cut-Short`. Errors are JSON `{"code","message"}`; `401 UNAUTHENTICATED`, `429 BUSY` (retry after 1s), `400 TEXT_TOO_LONG / INVALID_ARGUMENT`, `503 ENGINE_ERROR`. `GET /api/v1/voices` and `POST /api/v1/voices/clone` also accept API Key (owner `local`).
+Response headers: `X-Neuvoices-Sample-Rate`, `X-Neuvoices-Duration` (seconds), `X-Neuvoices-Seed`, `X-Neuvoices-Words`, `X-Neuvoices-Cut-Short`. Errors are JSON `{"code","message"}`; `401 UNAUTHENTICATED`, `429 BUSY` (retry after 1s), `429 RATE_LIMITED` / `429 TOO_MANY_CONCURRENT` (per-user limits configured by server `RateLimit`), `400 TEXT_TOO_LONG / INVALID_ARGUMENT`, `503 ENGINE_ERROR`. `GET /api/v1/voices` and `POST /api/v1/voices/clone` also accept API Key (owner `local`).
 
 ## Non-negotiable rules
 

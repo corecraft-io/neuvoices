@@ -168,8 +168,13 @@ Cookie 主机说明：会话 Cookie 是 host-only Cookie（不带 Domain），�
 | `TTS.MaxTextChars` | `600` | 单次合成文本上限（约 30 秒） |
 | `TTS.QueueSize` | `4` | 引擎忙时允许排队的请求数，超出返回 `BUSY` |
 | `TTS.Pronunciations` | `{"A股":"诶股"}`（示例配置） | 合成前发音替换词典（原文 → 读法），前端仍展示原文；如把 `A股` 读成 `诶股`。可用环境变量 `NEUVOICES_PRONUNCIATIONS`（JSON 对象）追加/覆盖，如 `NEUVOICES_PRONUNCIATIONS='{"B股":"必股"}'` |
+| `RateLimit.RequestsPerMinute` | `60`（示例配置） | 每个用户平均每分钟最多合成请求数；0 不限制 |
+| `RateLimit.Burst` | `10`（示例配置） | 令牌桶瞬时突发上限；为 0 且开启每分钟限流时默认等于 `RequestsPerMinute` |
+| `RateLimit.MaxConcurrentPerUser` | `2`（示例配置） | 每个用户同时排队/执行的合成任务上限；0 不限制 |
 
 服务配置路径可用 `--f` 或环境变量 `NEUVOICES_CONFIG` 指定。
+
+限流作用于 `POST /api/v1/synthesize`、`POST /v1/audio/speech` 与 WebSocket `/api/v1/ws/synthesize`，按 Cookie 用户的 `user:<id>` 或 API Key 的 `api:local` 分别计数；超限返回 HTTP `429`（`RATE_LIMITED` / `TOO_MANY_CONCURRENT`，带上 `Retry-After` 秒数）或 WebSocket `Error` 帧（相同 code），不会占用全局合成队列槽位。
 
 发音替换词典同时作用于 WebSocket、REST（`/api/v1/synthesize`、`/v1/audio/speech`）与 CLI（`--pronunciation 'A股=诶股'`，可重复；或环境变量 `NEUVOICES_PRONUNCIATIONS`）。替换按最长原文优先、单次扫描，不会对替换结果二次替换；AI Skill 的 API/CLI 模式会自动继承。
 
@@ -324,7 +329,7 @@ curl -sS -X POST http://127.0.0.1:8888/v1/audio/speech \
 ```
 
 - 响应头：`X-Neuvoices-Sample-Rate`、`X-Neuvoices-Duration`（秒）、`X-Neuvoices-Seed`、`X-Neuvoices-Words`、`X-Neuvoices-Cut-Short`
-- 错误：`{"code","message"}`；`401 UNAUTHENTICATED`、`429 BUSY`（`Retry-After: 1`）、`400 TEXT_TOO_LONG / INVALID_ARGUMENT`、`503 ENGINE_ERROR`
+- 错误：`{"code","message"}`；`401 UNAUTHENTICATED`、`429 BUSY`（`Retry-After: 1`）、`429 RATE_LIMITED`（`Retry-After` 秒数）、`429 TOO_MANY_CONCURRENT`、`400 TEXT_TOO_LONG / INVALID_ARGUMENT`、`503 ENGINE_ERROR`
 - 与 WebSocket 共用引擎队列与 600 字符上限；未配置 `Auth.APIKey` 时带 API Key 请求一律 401，仍可用登录 Cookie 调用
 
 ### neuvoices-tts Skill
