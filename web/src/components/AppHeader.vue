@@ -23,7 +23,7 @@ async function onMenuSelect(key: string) {
     <div class="container app-header-inner">
       <router-link to="/studio" class="brand-lockup">
         <img class="brand-mark" src="/brand/icon.svg" alt="" width="28" height="28" />
-        <span class="brand" style="font-size: 19px">Neuvoices</span>
+        <span class="brand brand-text">Neuvoices</span>
       </router-link>
       <nav class="app-nav">
         <router-link to="/studio">生成工作台</router-link>

@@ -396,7 +396,7 @@ onBeforeUnmount(() => {
             <span>试听 · {{ previewVoice.name }}</span>
             <n-button size="tiny" quaternary @click="togglePreview(previewVoice)">关闭</n-button>
           </div>
-          <div style="display: flex; gap: 10px">
+          <div class="preview-row">
             <n-input
               v-model:value="previewText"
               placeholder="输入试听文本"
