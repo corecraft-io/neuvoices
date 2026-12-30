@@ -245,7 +245,6 @@ function fmtClock(ts: number) {
       <section class="panel">
         <div class="panel-title">
           <span>生成语音</span>
-          <span class="muted small">NeuTTS Mini 1 · 本地 CPU 推理</span>
         </div>
 
         <div class="field-label">
