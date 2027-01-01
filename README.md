@@ -306,7 +306,7 @@ make cli        # 输出 bin/neuvoices（需先 make lib）
 
 - 批量默认命名：`<out-dir>/<序号4位>_<lang>_<voice>.wav`（未指定音色时为 `default`）；JSON 任务带 `id` 时命名为 `<out-dir>/<id>.wav`
 - 批量中单条失败不会中断后续任务，最终退出码 `1`；参数/模型/配置错误退出码 `2`
-- CLI 克隆音色默认保存到 `<data-dir>/voices/local/<name>.mtv` + 同名 `.json` sidecar
+- CLI 克隆音色默认保存到 `<data-dir>/voices/local/<name>.mtv` + 同名 `.json` sidecar，之后可直接用 `synth --voice <name>` 复用
 
 ## 本地 API 与 AI Skill
 
@@ -355,6 +355,7 @@ python3 $SKILL/scripts/neuvoices_narration.py mix --segments narration.json --au
   --out narration_full.wav --loudnorm -14
 ```
 
+- Skill 自带中文男女参考音色 `zh_male_ref` / `zh_female_ref`（`skills/neuvoices-tts/assets/reference_voices/`，含参考 WAV、逐字文字稿与预克隆 `.mtv`），脚本合成时会自动安装到 `<data-dir>/voices/local/`，可直接 `--voice zh_female_ref` / `--voice zh_male_ref` 使用
 - 分段 JSON 字段：`seg_id`/`id`、`text`/`narr`、`voice`/`speaker`、`language`、`seed`、`pause_after_sec`
 - API 模式：导出 `NEUVOICES_BASE_URL=http://127.0.0.1:8888` 与 `NEUVOICES_API_KEY=...`（或传 `--engine api --api-url ... --api-key ...`），服务常驻更省模型加载开销
 - 详细环境、坑与与 arktts 的对比见 [references/setup_and_pitfalls.md](skills/neuvoices-tts/references/setup_and_pitfalls.md)

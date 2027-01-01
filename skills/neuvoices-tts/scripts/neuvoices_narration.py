@@ -87,6 +87,22 @@ MODEL_DIR = first_existing("NEUVOICES_MODEL_DIR", [
 VOICES_DIR = first_existing("NEUVOICES_VOICES_DIR", [os.path.join(ROOT, "assets", "voices")])
 FRONTEND_DATA_DIR = first_existing("NEUVOICES_FRONTEND_DATA_DIR", [os.path.join(ROOT, "assets", "neutts-data")])
 DATA_DIR = first_existing("NEUVOICES_DATA_DIR", [os.path.join(ROOT, "data")])
+REF_VOICES_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)),
+                                              "..", "assets", "reference_voices"))
+
+
+def ensure_reference_voices():
+    """安装 skill 自带的男女参考音色（.mtv + .json）到 <data-dir>/voices/local，供 --voice 直接使用。"""
+    if not os.path.isdir(REF_VOICES_DIR):
+        return
+    dst = os.path.join(DATA_DIR, "voices", "local")
+    os.makedirs(dst, exist_ok=True)
+    for name in ("zh_female_ref", "zh_male_ref"):
+        for ext in (".mtv", ".json"):
+            src_file = os.path.join(REF_VOICES_DIR, name + ext)
+            dst_file = os.path.join(dst, name + ext)
+            if os.path.isfile(src_file) and not os.path.isfile(dst_file):
+                shutil.copy2(src_file, dst_file)
 
 
 class ApiError(RuntimeError):
@@ -313,6 +329,7 @@ def synth_one(args, text, voice, language, seed, out_wav):
 
 def cmd_synth(args):
     strip_proxies()
+    ensure_reference_voices()
     segs = load_segments(args.segments)
     if args.cap is not None:
         segs = segs[:args.cap]
@@ -458,6 +475,7 @@ def concat_wav_files(paths, out):
 
 def cmd_fix(args):
     strip_proxies()
+    ensure_reference_voices()
     segs = load_segments(args.segments)
     by_id = {s["id"]: s for s in segs}
     targets = list(args.segs)

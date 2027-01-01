@@ -48,6 +48,40 @@ Preflight:
 2. List voices: `<root>/bin/neuvoices voices --json` (builtin 22 + cloned; `language` codes `en/fr/de/es/pt/it/ko/zh/ja`).
 3. For API mode, verify `GET <base>/api/v1/health` returns `{"ok":true,"engineReady":true,...}` and API key matches. Never expose the API to untrusted networks.
 
+## Bundled reference voices (Chinese male / female)
+
+The skill ships two ready-to-use Chinese reference voices under `assets/reference_voices/` (accessible via `~/.agents/skills/neuvoices-tts/assets/reference_voices/`):
+
+| Voice name (`--voice`) | Reference WAV | Transcript (`*.txt`) | Format |
+| --- | --- | --- | --- |
+| `zh_female_ref` | `zh_female_ref.wav` | 但说实话，你最大的敌人根本不是金融知识不够，而是你自己的大脑。 | zh · 6.0 s · 24 kHz mono 16-bit |
+| `zh_male_ref` | `zh_male_ref.wav` | 今天咱们要聊一个极其迷人，甚至可以说是有点颠覆常识的生物学谜题。 | zh · 5.7 s · 24 kHz mono 16-bit |
+
+Each voice also includes a pre-cloned `.mtv` + `.json` sidecar, so it works without the voice encoder. `neuvoices_narration.py synth/fix` automatically copies them into `<data-dir>/voices/local/` (default `<repo>/data/voices/local/`), so `--voice zh_female_ref` / `zh_male_ref` works out of the box. For direct CLI use without the script, install once:
+
+```bash
+mkdir -p <repo>/data/voices/local
+cp ~/.agents/skills/neuvoices-tts/assets/reference_voices/zh_*_ref.{mtv,json} <repo>/data/voices/local/
+```
+
+```bash
+# narration pipeline: global voice or per-segment voice
+python3 ~/.agents/skills/neuvoices-tts/scripts/neuvoices_narration.py \
+  synth --segments narration.json --out-dir audio/ --voice zh_female_ref
+# per-segment: {"seg_id": "001", "text": "……", "voice": "zh_male_ref", "language": "zh"}
+
+# direct CLI (needs the voices installed once, as above)
+<repo>/bin/neuvoices synth --text "你好，欢迎收听。" --voice zh_male_ref --language zh --output out.wav
+
+# re-clone from the bundled raw reference audio if needed
+<repo>/bin/neuvoices clone --name zh_female_ref \
+  --audio ~/.agents/skills/neuvoices-tts/assets/reference_voices/zh_female_ref.wav \
+  --transcript "但说实话，你最大的敌人根本不是金融知识不够，而是你自己的大脑。" \
+  --language zh --say "试听文本"
+```
+
+API mode (`--engine api`) resolves voices on the server: the default local server shares `<repo>/data` so the auto-installed voices are visible; for a remote server, copy the `.mtv`/`.json` into its `<data-dir>/voices/local/` or clone via `POST /api/v1/voices/clone` with the API Key.
+
 ## Input contract
 
 Accept a JSON list, or an object containing `segments` or `items`. Each segment:
@@ -171,6 +205,12 @@ Response headers: `X-Neuvoices-Sample-Rate`, `X-Neuvoices-Duration` (seconds), `
 ### scripts/
 
 - `neuvoices_narration.py` — `synth` / `check` / `fix` / `mix` narration pipeline; supports CLI and API engines; pure-stdlib WAV handling (ffmpeg only for `--loudnorm`).
+
+### assets/reference_voices/
+
+- `zh_female_ref.wav` / `.txt` — bundled female Chinese reference audio (~6.0 s) and verbatim transcript.
+- `zh_male_ref.wav` / `.txt` — bundled male Chinese reference audio (~5.7 s) and verbatim transcript.
+- `zh_female_ref.mtv` / `.json`, `zh_male_ref.mtv` / `.json` — pre-cloned voices (auto-installed into `<data-dir>/voices/local/` by the narration script).
 
 ### references/
 

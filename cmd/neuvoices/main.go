@@ -131,13 +131,29 @@ func (o *options) pronunciationDict() (map[string]string, error) {
 }
 
 func (o *options) engine() (*tts.Engine, error) {
-	return tts.Open(tts.Config{
+	eng, err := tts.Open(tts.Config{
 		ModelDir:     o.modelDir,
 		VoicesDir:    o.voicesDir,
 		DataDir:      o.frontendDataDir,
 		Threads:      o.threads,
 		NeuralEngine: o.neuralEngine,
 	})
+	if err != nil {
+		return nil, err
+	}
+	// 注册 CLI 本地克隆音色（<data-dir>/voices/local/），使其可直接用于 --voice。
+	store := o.store()
+	if cloned, err := store.ListCloned(voice.LocalOwner); err == nil {
+		for _, c := range cloned {
+			_ = eng.RegisterVoice(tts.VoiceSpec{
+				Name:       c.Name,
+				Path:       store.AudioPath(voice.LocalOwner, c.Name),
+				Language:   c.Language,
+				Transcript: c.Transcript,
+			})
+		}
+	}
+	return eng, nil
 }
 
 func (o *options) store() *voice.Store {
