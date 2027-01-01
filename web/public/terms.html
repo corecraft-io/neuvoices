@@ -6,34 +6,38 @@
     <title>服务条款 · Neuvoices</title>
     <meta name="description" content="Neuvoices 服务条款：说明语音合成与音色克隆服务的使用规范、用户内容与责任限制。" />
     <style>
+      @font-face {
+        font-family: Nunito;
+        src: url('/fonts/nunito.woff2') format('woff2');
+        font-weight: 200 1000;
+        font-display: swap;
+      }
       :root {
-        color-scheme: dark;
-        --bg: #0b0d14;
-        --panel: #141a2b;
-        --border: rgba(148, 163, 184, 0.16);
-        --text: #e6e9f2;
-        --muted: #8b93a7;
-        --body: #c7cddd;
-        --primary: #7c5cff;
-        --cyan: #22d3ee;
+        color-scheme: light;
+        --bg: #fffdf4;
+        --panel: #ffffff;
+        --line: #dfe6e2;
+        --text: #17231d;
+        --muted: #55645c;
+        --body: #2b3a33;
+        --field: #1c6b4a;
+        --husk: #f0c062;
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
         min-height: 100vh;
-        background:
-          radial-gradient(1100px 600px at 12% -10%, rgba(124, 92, 255, 0.18), transparent 60%),
-          radial-gradient(900px 500px at 96% 0%, rgba(34, 211, 238, 0.1), transparent 55%),
-          var(--bg);
+        background: var(--bg);
         color: var(--text);
-        font-family: 'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
-        font-size: 14px;
-        line-height: 1.6;
+        font-family: Nunito, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif;
+        font-size: 15px;
+        line-height: 1.75;
+        font-weight: 500;
         -webkit-font-smoothing: antialiased;
       }
-      a { color: var(--cyan); text-decoration: none; }
+      a { color: var(--field); text-decoration: none; }
       a:hover { text-decoration: underline; }
-      .wrap { max-width: 880px; margin: 0 auto; padding: 28px 24px 56px; }
+      .wrap { max-width: 880px; margin: 0 auto; padding: 28px 22px 56px; }
       .topbar {
         display: flex;
         justify-content: space-between;
@@ -42,48 +46,55 @@
         margin-bottom: 14px;
         font-size: 13px;
       }
-      .topbar .brand { color: var(--text); font-weight: 600; letter-spacing: 0.02em; display: inline-flex; align-items: center; gap: 7px; }
-      .topbar .brand img { width: 22px; height: 22px; border-radius: 6px; display: block; }
+      .topbar .brand { color: var(--text); font-weight: 900; letter-spacing: 0.01em; display: inline-flex; align-items: center; gap: 8px; }
+      .topbar .brand img { width: 24px; height: 24px; border-radius: 7px; display: block; }
       .topbar a { color: var(--muted); }
-      .topbar a:hover { color: var(--text); text-decoration: none; }
+      .topbar a:hover { color: var(--field); text-decoration: none; }
       .card {
         background: var(--panel);
-        border: 1px solid var(--border);
-        border-radius: 14px;
-        padding: 28px 32px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 30px 34px;
+        box-shadow: 0 16px 40px rgba(23, 35, 29, 0.06);
       }
-      h1 { margin: 0 0 6px; font-size: 24px; letter-spacing: 0.01em; }
+      h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: 0.01em; font-weight: 900; }
       .meta {
         margin: 0 0 22px;
         padding-bottom: 16px;
-        border-bottom: 1px solid var(--border);
+        border-bottom: 1px solid var(--line);
         color: var(--muted);
-        font-size: 12px;
+        font-size: 12.5px;
       }
       section { margin-bottom: 20px; }
       section:last-child { margin-bottom: 0; }
-      h2 { margin: 0 0 8px; font-size: 15px; color: var(--text); }
-      p { margin: 0 0 8px; color: var(--body); font-size: 13.5px; line-height: 1.85; }
+      h2 { margin: 0 0 8px; font-size: 16px; font-weight: 800; color: var(--text); }
+      p { margin: 0 0 8px; color: var(--body); font-size: 14.5px; line-height: 1.85; }
       ul { margin: 6px 0 8px; padding-left: 20px; }
-      li { margin-bottom: 6px; color: var(--body); font-size: 13.5px; line-height: 1.8; }
+      li { margin-bottom: 6px; color: var(--body); font-size: 14.5px; line-height: 1.8; }
+      code {
+        padding: 1px 6px;
+        border-radius: 5px;
+        background: #eef3ef;
+        font-size: 12.5px;
+      }
       .footer-links {
-        margin-top: 16px;
+        margin-top: 18px;
         text-align: center;
         color: var(--muted);
-        font-size: 12px;
+        font-size: 12.5px;
       }
       .footer-links a { color: var(--muted); }
-      .footer-links a:hover { color: var(--text); }
+      .footer-links a:hover { color: var(--field); }
       @media (max-width: 640px) {
-        .wrap { padding: 18px 14px 40px; }
-        .card { padding: 20px 18px; }
+        .wrap { padding: 18px 16px 40px; }
+        .card { padding: 20px 18px; border-radius: 16px; }
       }
     </style>
   </head>
   <body>
     <main class="wrap">
       <div class="topbar">
-        <a class="brand" href="/"><img src="/brand/icon.svg" alt="" width="22" height="22" />Neuvoices</a>
+        <a class="brand" href="/"><img src="/brand/icon-light.svg" alt="" width="22" height="22" />Neuvoices</a>
         <a href="/login">返回登录</a>
       </div>
       <article class="card">

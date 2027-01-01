@@ -280,6 +280,12 @@ onBeforeUnmount(() => {
 <template>
   <div class="page">
     <AppHeader />
+    <section class="page-hero">
+      <div class="container">
+        <h1>几秒钟，克隆你的声音</h1>
+        <p class="hero-lead">上传 5~8 秒参考录音与逐字文字稿，创建只属于你的音色，立即在工作台中使用。</p>
+      </div>
+    </section>
     <main class="container voices-grid">
       <!-- 左栏：创建音色 -->
       <section class="panel">

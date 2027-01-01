@@ -73,6 +73,11 @@ async function devLogin() {
         <p>
           基于 NeuTTS Mini 1：80MB 小模型，纯 CPU 本地运行，9 种语言、流式播放、词级时间戳与几秒钟的音色克隆。
         </p>
+        <div class="login-stats">
+          <div><strong>22</strong><span>个内置音色</span></div>
+          <div><strong>9</strong><span>种语言</span></div>
+          <div><strong>5~8s</strong><span>克隆参考录音</span></div>
+        </div>
         <ul class="feature-list">
           <li><span class="feature-dot" />边生成边播放，首块延迟几十毫秒</li>
           <li><span class="feature-dot" />词级时间戳，朗读进度实时高亮</li>

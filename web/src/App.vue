@@ -3,7 +3,6 @@ import {
   NConfigProvider,
   NDialogProvider,
   NMessageProvider,
-  darkTheme,
   dateZhCN,
   zhCN,
   type GlobalThemeOverrides,
@@ -12,39 +11,56 @@ import AppFooter from './components/AppFooter.vue'
 
 const themeOverrides: GlobalThemeOverrides = {
   common: {
-    primaryColor: '#7c5cff',
-    primaryColorHover: '#9075ff',
-    primaryColorPressed: '#6a4bf0',
-    primaryColorSuppl: '#7c5cff',
-    infoColor: '#22d3ee',
-    errorColor: '#f87171',
-    warningColor: '#fbbf24',
-    successColor: '#34d399',
-    bodyColor: '#0b0d14',
-    cardColor: '#141a2b',
-    modalColor: '#141a2b',
-    popoverColor: '#1a2136',
-    borderRadius: '10px',
+    primaryColor: '#1c6b4a',
+    primaryColorHover: '#24805a',
+    primaryColorPressed: '#124b34',
+    primaryColorSuppl: '#1c6b4a',
+    infoColor: '#2f7a5c',
+    errorColor: '#b42318',
+    warningColor: '#b7791f',
+    successColor: '#1c6b4a',
+    bodyColor: '#fffdf4',
+    cardColor: '#fffdf4',
+    modalColor: '#fffdf4',
+    popoverColor: '#ffffff',
+    textColorBase: '#17231d',
+    textColor1: '#17231d',
+    textColor2: '#2b3a33',
+    textColor3: '#55645c',
+    borderColor: '#dfe6e2',
+    dividerColor: '#dfe6e2',
+    borderRadius: '12px',
     fontFamily:
-      "'Inter', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, -apple-system, sans-serif",
+      "Nunito, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei', system-ui, -apple-system, sans-serif",
+  },
+  Button: {
+    borderRadiusTiny: '999px',
+    borderRadiusSmall: '999px',
+    borderRadiusMedium: '999px',
+    borderRadiusLarge: '999px',
   },
   Card: {
-    borderRadius: '14px',
+    borderRadius: '20px',
   },
   Input: {
-    color: 'rgba(11, 13, 20, 0.6)',
-    colorFocus: 'rgba(11, 13, 20, 0.85)',
-    border: '1px solid rgba(148, 163, 184, 0.22)',
-    borderFocus: '1px solid #7c5cff',
-    borderHover: '1px solid rgba(124, 92, 255, 0.6)',
+    color: '#ffffff',
+    colorFocus: '#ffffff',
+    border: '1px solid #dfe6e2',
+    borderFocus: '1px solid #1c6b4a',
+    borderHover: '1px solid #8fb3a2',
+    borderRadius: '12px',
+    textColor: '#17231d',
+    placeholderColor: '#7c8a82',
   },
   Select: {
     peers: {
       InternalSelection: {
-        color: 'rgba(11, 13, 20, 0.6)',
-        border: '1px solid rgba(148, 163, 184, 0.22)',
-        borderFocus: '1px solid #7c5cff',
-        borderHover: '1px solid rgba(124, 92, 255, 0.6)',
+        color: '#ffffff',
+        colorActive: '#ffffff',
+        border: '1px solid #dfe6e2',
+        borderFocus: '1px solid #1c6b4a',
+        borderHover: '1px solid #8fb3a2',
+        borderRadius: '12px',
       },
     },
   },
@@ -52,7 +68,7 @@ const themeOverrides: GlobalThemeOverrides = {
 </script>
 
 <template>
-  <n-config-provider :theme="darkTheme" :locale="zhCN" :date-locale="dateZhCN" :theme-overrides="themeOverrides">
+  <n-config-provider :locale="zhCN" :date-locale="dateZhCN" :theme-overrides="themeOverrides">
     <n-message-provider placement="top">
       <n-dialog-provider>
         <div class="app-shell">

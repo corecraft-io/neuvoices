@@ -240,6 +240,12 @@ function fmtClock(ts: number) {
 <template>
   <div class="page">
     <AppHeader />
+    <section class="page-hero">
+      <div class="container">
+        <h1>输入文字，听见自然的声音</h1>
+        <p class="hero-lead">本地实时语音合成：边生成边播放，支持 9 种语言、22 个内置音色与自己的克隆音色。</p>
+      </div>
+    </section>
     <main class="container studio-grid">
       <!-- 左栏：输入与配置 -->
       <section class="panel">

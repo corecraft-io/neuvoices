@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Neuvoices">
+  <defs>
+    <linearGradient id="nv-g" x1="6" y1="2" x2="58" y2="62" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#24805a"/>
+      <stop offset="1" stop-color="#124b34"/>
+    </linearGradient>
+    <radialGradient id="nv-hi" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(16 10) rotate(48) scale(44)">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.28"/>
+      <stop offset="0.7" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="18" fill="url(#nv-g)"/>
+  <rect width="64" height="64" rx="18" fill="url(#nv-hi)"/>
+  <rect x="0.75" y="0.75" width="62.5" height="62.5" rx="17.25" fill="none" stroke="#fffdf4" stroke-opacity="0.22" stroke-width="1.5"/>
+  <g fill="none" stroke="#fffdf4" stroke-linecap="round" stroke-linejoin="round" stroke-width="6.5">
+    <path d="M21 43V21"/>
+    <path d="M43 21V43"/>
+    <path d="M21 21C27 26.5 35.5 36.5 43 43"/>
+  </g>
+</svg>
