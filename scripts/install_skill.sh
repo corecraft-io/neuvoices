@@ -19,3 +19,4 @@ done
 
 echo "neuvoices-tts 入口：python3 \"$ROOT/skills/neuvoices-tts/scripts/neuvoices_narration.py\" --help"
 echo "mili-tts 入口：node \"$ROOT/skills/mili-tts/scripts/mili_tts.mjs\" help"
+echo "mili-tts 已内置 assets（模型 + WASM），可复制 skills/mili-tts 目录直接独立分发。"

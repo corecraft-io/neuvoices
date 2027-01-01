@@ -363,7 +363,7 @@ python3 $SKILL/scripts/neuvoices_narration.py mix --segments narration.json --au
 
 ### mili-tts Skill
 
-仓库同时提供 mili-tts 本地 skill：[skills/mili-tts/SKILL.md](skills/mili-tts/SKILL.md)。它通过 Node 直接加载 mili-tts 的 WebAssembly 运行时与 GGUF 模型（复用 `web/public/mili/` 资源），无需 Python / PyTorch / 后端服务，完全离线：
+仓库同时提供 mili-tts 本地 skill：[skills/mili-tts/SKILL.md](skills/mili-tts/SKILL.md)。它通过 Node 直接加载 mili-tts 的 WebAssembly 运行时与 GGUF 模型，无需 Python / PyTorch / 后端服务，完全离线。skill 自带 `skills/mili-tts/assets/`（约 16 MB，含 WASM 运行时、主干/yomi 模型与 3 个音色适配器），整个目录可直接复制或打包为独立分发版；仓库内 `web/public/mili/` 供网页端使用，两处保留同一版本 Apache-2.0 资源：
 
 ```bash
 make skill-install        # 同时软链 neuvoices-tts 与 mili-tts 到 ~/.agents/skills/

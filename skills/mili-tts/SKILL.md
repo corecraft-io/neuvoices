@@ -10,7 +10,7 @@ agent_created: true
 
 mili-tts 是一个面向端侧的轻量级双语（中文 / 英文 / 中英混读）语音合成系统：5.07 MB 冻结主干 + 3 个约 126 KiB 的音色适配器（苏晴、林溪、陆川）+ 约 1.88 MB 多音字与停顿模型 `mili-yomi-zh`，输出 24 kHz 单声道 WAV，代码、模型与音色均以 Apache-2.0 开放。
 
-本 skill 提供一个**零 Python / PyTorch 依赖**的本地 CLI：Node.js 直接加载 mili-tts 的 WebAssembly 运行时和 GGUF 模型，完全离线、无需启动后端服务、无需鉴权，单核合成速度约为实时的 17–30 倍。
+本 skill 提供一个**零 Python / PyTorch 依赖**的本地 CLI：Node.js 直接加载 mili-tts 的 WebAssembly 运行时和 GGUF 模型，完全离线、无需启动后端服务、无需鉴权，单核合成速度约为实时的 17–30 倍。skill 自带完整 `assets/`（约 16 MB：WASM 运行时 + `trunk` / `yomi` 模型 + 苏晴/林溪/陆川三个音色适配器 + Apache-2.0 许可），把整个 `skills/mili-tts` 目录复制到任意机器即可独立分发使用，不依赖 neuvoices 仓库或网络。
 
 - 上游模型：<https://huggingface.co/kevinzhow/mili-tts>
 - 上游代码与演示：<https://github.com/kevinzhow/mili-tts>
@@ -32,8 +32,8 @@ mili-tts 是一个面向端侧的轻量级双语（中文 / 英文 / 中英混�
 - 需要 **Node.js ≥ 18**（已验证 v22.23.2；需要 WebAssembly SIMD；无需 npm install）。
 - 运行时资源自动按以下顺序解析：
   1. 环境变量 `MILI_TTS_ASSETS` 指向的目录（需包含 `files.json` 与 `bin/`）
-  2. skill 自身的 `assets/` 目录（可选，便于独立分发）
-  3. neuvoices 仓库内的 `web/public/mili/`（默认，通过 skill 真实路径向上定位）
+  2. **skill 自带的 `assets/` 目录（默认，独立分发版已包含完整 WASM 运行时、模型与 3 个音色）**
+  3. neuvoices 仓库内的 `web/public/mili/`（兼容仓库内开发布局的兜底路径）
   4. 当前目录的 `web/public/mili/` 或 `../neuvoices/web/public/mili/`
 - 可选环境变量：
   - `MILI_TTS_VOICE` — 默认音色（`suqing` / `linxi` / `luchuan`），默认 `suqing`
@@ -149,5 +149,6 @@ node ~/.agents/skills/mili-tts/scripts/mili_tts.mjs voices --json
 ## Resources
 
 - `scripts/mili_tts.mjs` — 本地 CLI 主脚本（`voices` / `synth` / `check` / `mix`）
+- `assets/` — 独立分发的完整运行时：`files.json`、`bin/`（`simd` / `relaxed` WASM + trunk + yomi + suqing / linxi / luchuan 三个音色）、`LICENSE`、`NOTICE`
 - `references/setup_and_pitfalls.md` — 资源定位、模型来源、离线部署、常见报错与性能参数
 - 上游参考：<https://huggingface.co/kevinzhow/mili-tts> · <https://github.com/kevinzhow/mili-tts>

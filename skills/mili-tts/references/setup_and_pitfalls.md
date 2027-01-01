@@ -9,6 +9,7 @@
   - `yomi-*.gguf`（约 1.88 MB，多音字与停顿模型 `mili-yomi-zh`）
   - `<voice>-*.film.gguf`（约 126 KiB / 个，苏晴、林溪、陆川三个音色适配器）
 - 完全本地离线：运行时不发起任何网络请求；模型加载后常驻进程内存（Workers 中约 70+ MiB）。
+- 独立分发：skill 自带 `assets/`（约 16 MB，含 `files.json`、`bin/` 下 WASM 运行时、主干、yomi、3 个音色适配器以及 `LICENSE` / `NOTICE`）。把整个 `skills/mili-tts/` 目录复制或打包到任意机器即可使用，无需 neuvoices 仓库、无需安装依赖。
 - 输出：24 kHz、单声道、16-bit PCM WAV。
 
 ## 2. 资源目录解析
@@ -16,21 +17,22 @@
 脚本按顺序查找同时包含 `files.json` 和 `bin/` 的目录：
 
 1. `$MILI_TTS_ASSETS`
-2. `<skill>/assets/`（可选；独立分发 skill 时把资源复制到这里）
-3. 通过 skill 真实路径推导出的 `<neuvoices 仓库>/web/public/mili/`（当前仓库默认）
+2. `<skill>/assets/`（当前默认，已内置完整运行时与模型）
+3. 通过 skill 真实路径推导出的 `<neuvoices 仓库>/web/public/mili/`（仓库内布局兜底）
 4. `./web/public/mili`、`../neuvoices/web/public/mili`
 
-本机默认已在 `neuvoices/web/public/mili/`，通过 `~/.agents/skills/mili-tts` 软链自动命中，无需额外配置。
+本机通过 `~/.agents/skills/mili-tts` 软链命中 skill 自带的 `assets/`，无需额外配置；网页端使用仓库里的 `web/public/mili/`，两处为同一版本的上游 Apache-2.0 资源。
 
-独立使用（把 skill 复制到别的机器/项目）时二选一：
+独立分发到其他机器/项目：
 
 ```bash
-# 方式 A：设置环境变量
-export MILI_TTS_ASSETS=/path/to/mili-runtime   # 内含 files.json 与 bin/
+# 直接复制整个 skill（含 assets 模型与 WASM），或打包
+cp -R ~/.agents/skills/mili-tts /target/skills/mili-tts
+# 或（注意用 -L 跟随软链打包真实文件）
+tar -czLf mili-tts-skill.tar.gz -C ~/.agents/skills mili-tts
 
-# 方式 B：复制进 skill 的 assets/ 目录
-mkdir -p ~/.agents/skills/mili-tts/assets
-cp -R /path/to/neuvoices/web/public/mili/* ~/.agents/skills/mili-tts/assets/
+# 目标机器只需要 Node.js >= 18；若要用自定义资源位置，可设置 MILI_TTS_ASSETS
+export MILI_TTS_ASSETS=/path/to/mili-runtime   # 内含 files.json 与 bin/
 ```
 
 资源来源与许可：
