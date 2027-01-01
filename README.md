@@ -361,6 +361,23 @@ python3 $SKILL/scripts/neuvoices_narration.py mix --segments narration.json --au
 - API 模式：导出 `NEUVOICES_BASE_URL=http://127.0.0.1:8888` 与 `NEUVOICES_API_KEY=...`（或传 `--engine api --api-url ... --api-key ...`），服务常驻更省模型加载开销
 - 详细环境、坑与与 arktts 的对比见 [references/setup_and_pitfalls.md](skills/neuvoices-tts/references/setup_and_pitfalls.md)
 
+### mili-tts Skill
+
+仓库同时提供 mili-tts 本地 skill：[skills/mili-tts/SKILL.md](skills/mili-tts/SKILL.md)。它通过 Node 直接加载 mili-tts 的 WebAssembly 运行时与 GGUF 模型（复用 `web/public/mili/` 资源），无需 Python / PyTorch / 后端服务，完全离线：
+
+```bash
+make skill-install        # 同时软链 neuvoices-tts 与 mili-tts 到 ~/.agents/skills/
+SKILL=~/.agents/skills/mili-tts
+node $SKILL/scripts/mili_tts.mjs voices
+node $SKILL/scripts/mili_tts.mjs synth --text "你好，欢迎使用 mili tts。" --voice suqing --output audio/hello.wav
+node $SKILL/scripts/mili_tts.mjs synth --segments narration.json --out-dir audio/   # 段内支持 voice/speed/pitch/pause_after_sec，默认跳过已存在
+node $SKILL/scripts/mili_tts.mjs check --segments narration.json --audio-dir audio/
+node $SKILL/scripts/mili_tts.mjs mix --segments narration.json --audio-dir audio/ --out audio/final.wav --loudnorm -16
+```
+
+- 3 个内置音色：`suqing`（苏晴，女声）、`linxi`（林溪，女声）、`luchuan`（陆川，男声）；中文 / 英文 / 中英混读，24 kHz 单声道 WAV
+- 详细资源定位与常见问题见 [references/setup_and_pitfalls.md](skills/mili-tts/references/setup_and_pitfalls.md)
+
 ## 测试与验证
 
 ```bash
