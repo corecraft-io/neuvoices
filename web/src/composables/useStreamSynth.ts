@@ -17,6 +17,7 @@ export type SynthPhase =
 
 export interface SynthRecord {
   id: string
+  engine: 'neutts' | 'mili'
   text: string
   voice: string
   language: string
@@ -164,6 +165,7 @@ export function useStreamSynth() {
 
     const rec: SynthRecord = {
       id: newId(),
+      engine: 'neutts',
       text,
       voice: params.voice ?? '',
       language: params.language,
@@ -389,6 +391,7 @@ export function useStreamSynth() {
     cancel,
     replay,
     download,
+    stopPlayback,
     dispose,
   }
 }

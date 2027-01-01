@@ -71,7 +71,7 @@ async function devLogin() {
           <span class="brand">有声音的表达</span>
         </h1>
         <p>
-          基于 NeuTTS Mini 1：80MB 小模型，纯 CPU 本地运行，9 种语言、流式播放、词级时间戳与几秒钟的音色克隆。
+          双引擎：NeuTTS Mini 1（9 种语言、22 音色、流式播放与词级时间戳）与 mili-tts（中文 / 英文 3 音色，浏览器本地运行），支持几秒钟的音色克隆。
         </p>
         <div class="login-stats">
           <div><strong>22</strong><span>个内置音色</span></div>

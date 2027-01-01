@@ -10,6 +10,7 @@
 - **内置 22 个音色 / 9 种语言**：en、fr、de、es、pt、it、ko、zh、ja
 - **Google / GitHub OAuth 登录**（自建薄层 OAuth2 + HttpOnly JWT Cookie + SQLite 两表）；本地开发可用 `DevLogin` 一键登录
 - **CLI 工具**：离线直接生成 WAV（单条 / 批量 txt·jsonl / 流式 / 克隆）
+- **双引擎合成**：除 NeuTTS Mini 1 外，工作台可切换 mili-tts（中文 / 英文，苏晴 / 林溪 / 陆川 3 个音色），通过 WebAssembly + Web Worker 在浏览器本地运行；运行时与模型位于 `web/public/mili/`（Apache-2.0）
 - **页面访问统计**：页面底部展示累计访问次数（PV），按页面进入/路由切换计数并持久化到 SQLite
 - **最小数据设计**：仅登录的 `users` / `oauth_identities` 与站点累计访问统计 `site_stats` 落库；生成历史只保存在页面内存，克隆音色存为本地 `.mtv` + sidecar `.json`
 

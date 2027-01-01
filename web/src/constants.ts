@@ -49,6 +49,53 @@ export const TEXT_EXAMPLES: TextExample[] = [
 
 export const MAX_TEXT_CHARS = 600
 
+export type SynthEngine = 'neutts' | 'mili'
+
+export interface MiliVoice {
+  id: string
+  label: string
+  desc: string
+  gender: string
+  language: string
+}
+
+export const MILI_VOICES: MiliVoice[] = [
+  { id: 'suqing', label: '苏晴', desc: '清亮女声', gender: '女声', language: 'zh' },
+  { id: 'linxi', label: '林溪', desc: '温柔女声', gender: '女声', language: 'zh' },
+  { id: 'luchuan', label: '陆川', desc: '沉稳男声', gender: '男声', language: 'zh' },
+]
+
+export const MILI_EXAMPLES: TextExample[] = [
+  {
+    lang: 'zh',
+    label: '中文示例',
+    text: '一行人去中国银行，重新办理重要业务。行长出来迎接，大家都很高兴。',
+  },
+  {
+    lang: 'zh',
+    label: '中英混读',
+    text: '今天的 meeting 改到下午三点，记得带上 laptop 和最新的 report。',
+  },
+  {
+    lang: 'en',
+    label: 'English',
+    text: 'Hello, this is mili-tts running right in your browser.',
+  },
+]
+
+export const MILI_SPEED_OPTIONS = [
+  { label: '0.8× 稍慢', value: 0.8 },
+  { label: '1.0× 标准', value: 1.0 },
+  { label: '1.2× 稍快', value: 1.2 },
+  { label: '1.5× 快速', value: 1.5 },
+]
+
+export const MILI_PITCH_OPTIONS = [
+  { label: '-2 半音 低沉', value: -2 },
+  { label: '0 原声', value: 0 },
+  { label: '+2 半音 明亮', value: 2 },
+]
+
 export const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   state_missing: '登录会话已失效（缺少 state），请重新点击登录。',
   state_invalid: '登录状态无效，请重新点击登录。',
